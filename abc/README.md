@@ -1,7 +1,6 @@
-# ABC Learning Adventure — Phase 1 test build (0.1.2)
+# ABC Learning Adventure — Two-level test build (0.1.3)
 
-Free, privacy-conscious alphabet learning by Leo Interactive. This is a corrected
-foundation preview, not a completed educational game.
+Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels and device-local achievements.
 
 ## Try it on your NUC
 
@@ -21,12 +20,14 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 
 ## Test checklist
 
-- Main menu loads and unavailable game modes are disabled.
-- Learn the Alphabet shows 26 uppercase/lowercase pairs, recognizable original pictures, and example words. Check the large A–Z study card, Previous/Next and the selectable picture gallery.
+- Main menu shows Level 1 flashcards and Level 2 matching; both are available so learners can study or practice at their own pace.
+- Level 1 shows 26 uppercase/lowercase pairs, recognizable original pictures, and example words. Check the large A–Z study card, Previous/Next and the selectable picture gallery.
+- Level 2 shows shuffled pictures alongside letters. Select a letter, then its picture (or the reverse). Incorrect pairs give a gentle retry; correct pairs show a check mark and are locked. Complete all pairs and select Next round until all 26 letters are matched. Play again starts a new game.
+- My Achievements shows Flashcard Explorer after exploring all 26 flashcards and Matching Champion after matching each of the 26 letters at least once. Flashcard exploration is not counted as a correct answer. Unique-letter progress and correct-answer counts are saved per language. Individual in-progress rounds restart when leaving or reloading the activity; accumulated learning progress remains.
 - Language offers English only, with additional language packs planned.
 - Change difficulty, speech/sounds/music, high contrast, reduced motion and speech
   rate; reload; confirm the preferences are retained. The two accessibility
-  modes apply now; audio and difficulty affect future activities only.
+  modes apply now; difficulty sets 3, 4 or 5 pairs per round (the final round may be smaller). Audio preferences are saved for future activities.
 - Use browser Back and Forward, and keyboard Tab/Enter, to navigate.
 - Narrow the browser to phone width and check that everything remains readable.
 - Export progress, reset the game's progress, then import the exported file.
@@ -54,8 +55,7 @@ From the repository root, with a recent Node.js installation (tested on Node 24)
 node --test tests/foundation.test.mjs
 ```
 
-These tests exercise storage, language loading, router behavior using a DOM
-double, service-worker logic using a cache double, and packaged assets.
+These tests exercise matching rules, both selection orders, complete 26-letter progression, achievement persistence, storage, language loading, router behavior using a DOM double, service-worker logic using a cache double, and packaged assets.
 For real browser smoke tests, Python Playwright and Chromium must be installed:
 
 ```bash
@@ -67,8 +67,7 @@ working Chromium binary if needed.
 
 ## Remaining work
 
-Actual game activities, pronunciation, audio, achievements,
-more languages, and device-specific accessibility/installability checks remain
+Additional game activities, pronunciation, audio, more languages, and device-specific accessibility/installability checks remain
 pending. WCAG 2.2 AA is a design target, not a verified certification.
 
 See DEVELOPMENT_STATUS.md. MIT license (repository root).

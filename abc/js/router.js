@@ -1,5 +1,6 @@
 import {languageManager as language} from './language.js';
 import {storageManager as storage} from './storage.js';
+import {MatchingGame, recordFlashcard, recordMatch} from './matching.js';
 
 const MODES = [
   ['learn','learn','Learn the Alphabet'], ['find-letter','find','Find the Letter'],
@@ -64,6 +65,8 @@ export class Router {
     else if (route === 'language') this.loadLanguage();
     else if (route === 'settings') this.loadSettings();
     else if (route === 'learn') this.loadLearn();
+    else if (route === 'match-picture') this.loadMatch();
+    else if (route === 'achievements') this.loadAchievements();
     else this.loadUnavailable(route);
     if (focus) this.container.querySelector('h2')?.focus();
   }
@@ -79,39 +82,54 @@ export class Router {
   loadHome() {
     const card = this.panel('Let’s learn our ABCs!');
     card.className = 'card home-card';
+    const alphabet = language.getAlphabet();
+    const progress = storage.getProgress(language.getCurrentLanguage());
+    const viewed = alphabet.filter(letter => progress.lettersEncountered.includes(letter.id)).length;
+    const practiced = alphabet.filter(letter => progress.lettersPracticed.includes(letter.id)).length;
     const hero = element('div', undefined, 'home-hero');
     const intro = element('div', undefined, 'hero-intro');
     intro.append(
-      element('p', 'Discover letters, pictures and words from A to Z.'),
-      button(label('learn','Learn the Alphabet'), () => this.navigateTo('learn'), 'btn btn-primary start-button')
+      element('h3', 'Level 1 · Flashcards', 'level-heading'),
+      element('p', 'Learn each letter with a picture and word.'),
+      element('span', viewed + ' of ' + alphabet.length + ' cards explored', 'level-progress'),
+      button('Start flashcards', () => this.navigateTo('learn'), 'btn btn-primary start-button')
     );
-    const sample = language.getAlphabet()[0];
+    const sample = alphabet[0];
     if (sample) {
       const preview = button('', () => this.navigateTo('learn'), 'hero-example');
       preview.setAttribute('aria-label', 'Explore ' + letterPair(sample) + ': ' + sample.exampleWord);
       preview.append(element('strong', letterPair(sample), 'hero-letters'), picture(sample, 'hero-picture'), element('span', sample.exampleWord, 'hero-word'));
       hero.append(intro, preview);
     } else hero.append(intro);
-    card.append(hero);
+    const matchLevel = element('div', undefined, 'home-hero match-level');
+    const matchIntro = element('div', undefined, 'hero-intro');
+    matchIntro.append(
+      element('h3', 'Level 2 · Match letters and pictures', 'level-heading'),
+      element('p', 'Choose a letter and the object that starts with it.'),
+      element('span', practiced + ' of ' + alphabet.length + ' letters matched', 'level-progress'),
+      button('Start matching', () => this.navigateTo('match-picture'), 'btn btn-primary start-button')
+    );
+    const example = element('div', undefined, 'matching-preview');
+    example.setAttribute('aria-hidden', 'true');
+    if (alphabet.length >= 2) {
+      const sampleLetters = element('div', undefined, 'preview-letters');
+      sampleLetters.append(element('span',letterPair(alphabet[0])),element('span',letterPair(alphabet[1])));
+      const samplePictures = element('div', undefined, 'preview-pictures');
+      samplePictures.append(picture(alphabet[1]),picture(alphabet[0]));
+      example.append(sampleLetters, samplePictures);
+    }
+    matchLevel.append(matchIntro, example);
+    card.append(hero, matchLevel);
     const tools = element('div', undefined, 'home-tools');
     tools.append(
+      button(label('achievements','My Achievements'), () => this.navigateTo('achievements'), 'btn btn-outline'),
       button(label('language','Language') + ': ' + language.getLanguageName(language.getCurrentLanguage()), () => this.navigateTo('language'), 'btn btn-outline'),
       button(label('settings','Settings'), () => this.navigateTo('settings'), 'btn btn-outline')
     );
-    card.append(tools, element('h3', 'More activities'));
-    const menu = element('div', undefined, 'grid grid-3 menu');
-    for (const [route,key,fallback] of MODES) {
-      if (route === 'learn') continue;
-      const b = element('button', label(key,fallback), 'btn btn-unavailable');
-      b.type = 'button';
-      b.disabled = true;
-      b.append(element('span', 'Coming later', 'availability'));
-      menu.append(b);
-    }
-    card.append(menu);
+    card.append(tools);
   }
   loadLearn() {
-    const card = this.panel(label('learn','Learn the Alphabet'));
+    const card = this.panel('Level 1 · Flashcards');
     card.className = 'card learn-card';
     const alphabet = language.getAlphabet();
     if (!alphabet.length) {
@@ -119,7 +137,9 @@ export class Router {
       this.back(card);
       return;
     }
+    const languageCode = language.getCurrentLanguage();
     let index = 0;
+    const explored = element('p', undefined, 'level-progress');
     const study = element('section', undefined, 'study-card');
     study.setAttribute('aria-label', 'Letter of the alphabet');
     const content = element('div', undefined, 'study-content');
@@ -146,6 +166,10 @@ export class Router {
     function select(i, moveFocus = false) {
       index = Math.min(alphabet.length - 1, Math.max(0, i));
       const letter = alphabet[index];
+      recordFlashcard(storage, languageCode, alphabet, letter.id);
+      const p = storage.getProgress(languageCode);
+      const count = alphabet.filter(item => p.lettersEncountered.includes(item.id)).length;
+      explored.textContent = count === alphabet.length ? 'All ' + alphabet.length + ' flashcards explored! Try Level 2.' : count + ' of ' + alphabet.length + ' flashcards explored';
       const word = element('div', undefined, 'study-letter');
       word.append(element('strong', letterPair(letter), 'study-pair'), element('span', letter.exampleWord, 'study-word'));
       const large = picture(letter, 'study-picture');
@@ -165,7 +189,146 @@ export class Router {
       if (event.key === 'ArrowRight') { event.preventDefault(); select(index + 1); }
     });
     select(0);
-    card.append(study, element('h3', 'Choose a letter'), letters);
+    const nextLevel = element('div', undefined, 'level-actions');
+    nextLevel.append(button('Try Level 2: Match pictures', () => this.navigateTo('match-picture'), 'btn btn-primary'));
+    card.append(explored, study, nextLevel, element('h3', 'Choose a letter'), letters);
+    this.back(card);
+  }
+  loadMatch() {
+    const card = this.panel('Level 2 · Match letters and pictures');
+    card.className = 'card match-card';
+    const alphabet = language.getAlphabet();
+    const languageCode = language.getCurrentLanguage();
+    if (alphabet.length < 2) {
+      card.append(element('p','Not enough letters to play.'));
+      this.back(card);
+      return;
+    }
+    const size = [3,4,5][storage.getPreferences().difficulty - 1] || 3;
+    let game = new MatchingGame(alphabet, size);
+    card.append(element('p','Pick a letter and then its picture, or pick the picture first!'));
+    const scoreboard = element('div', undefined, 'match-scoreboard');
+    const roundText = element('strong',undefined,'match-round');
+    const scoreText = element('span',undefined,'match-score');
+    scoreboard.append(roundText,scoreText);
+    const feedback = element('p', 'Choose a letter or a picture to start.', 'match-feedback');
+    feedback.setAttribute('role','status');
+    feedback.setAttribute('aria-live','polite');
+    const board = element('div',undefined,'match-board');
+    const actions = element('div',undefined,'level-actions');
+    const advance = button('Next round →', advanceGame, 'btn btn-primary');
+    advance.hidden = true;
+    const replay = button('Play again', () => {
+      game = new MatchingGame(alphabet, size);
+      feedback.textContent = 'Choose a letter or a picture to start.';
+      feedback.setAttribute('data-result','neutral');
+      renderRound(true);
+    }, 'btn btn-outline');
+    replay.hidden = true;
+    actions.append(advance,replay,button('Review flashcards', () => this.navigateTo('learn')));
+    card.append(scoreboard,feedback,board,actions);
+    this.back(card);
+    let choices = [];
+    function makeColumn(name, items, side) {
+      const col = element('section',undefined,'match-column');
+      const heading = element('h3',name);
+      const list = element('div',undefined,'match-options');
+      for (const letter of items) {
+        const choice = button('', () => choose(side,letter.id), 'match-choice ' + (side === 'letter' ? 'match-letter' : 'match-picture'));
+        choice.dataset.id = letter.id;
+        choice.dataset.side = side;
+        choice.setAttribute('aria-label', side === 'letter' ? 'Letter ' + letterPair(letter) : 'Picture ' + letter.exampleWord);
+        choice.setAttribute('aria-pressed','false');
+        const face = side === 'letter' ? element('strong',letterPair(letter),'match-letter-face') : picture(letter,'match-image');
+        const mark = element('span', '✓', 'match-check');
+        mark.setAttribute('aria-hidden','true');
+        mark.hidden = true;
+        const word = element('span',letter.exampleWord,'matched-word');
+        word.hidden = true;
+        choice.append(face, mark, word);
+        list.append(choice);
+        choices.push({choice,letter,side,mark,word});
+      }
+      col.append(heading,list);
+      return col;
+    }
+    function renderRound(focus = false) {
+      choices = [];
+      board.replaceChildren(makeColumn('Letters',game.letters,'letter'),makeColumn('Pictures',game.pictures,'picture'));
+      update();
+      if (focus) choices[0]?.choice.focus();
+    }
+    function update() {
+      roundText.textContent = 'Round ' + (game.roundIndex + 1) + ' of ' + game.groups.length;
+      scoreText.textContent = game.totalMatched + ' / ' + alphabet.length + ' matched';
+      for (const {choice,letter,side,mark,word} of choices) {
+        const matched = game.matched.has(letter.id);
+        const selected = game.selected?.id === letter.id && game.selected?.side === side;
+        choice.disabled = matched;
+        choice.setAttribute('aria-pressed',String(selected));
+        choice.setAttribute('data-state',matched ? 'matched' : selected ? 'selected' : 'ready');
+        choice.setAttribute('aria-label',(side === 'letter' ? 'Letter ' + letterPair(letter) : 'Picture ' + letter.exampleWord) + (matched ? ', matched' : ''));
+        mark.hidden = !matched;
+        word.hidden = !matched;
+      }
+      advance.hidden = !game.roundComplete || game.complete;
+      replay.hidden = !game.complete;
+    }
+    function choose(side,id) {
+      const result = game.choose(side,id);
+      if (result.kind === 'ignored') return;
+      feedback.setAttribute('data-result',result.kind === 'correct' ? 'correct' : result.kind === 'incorrect' ? 'retry' : 'neutral');
+      if (result.kind === 'selected') {
+        feedback.textContent = side === 'letter' ? 'Now choose the matching picture.' : 'Now choose the matching letter.';
+      } else if (result.kind === 'cleared') {
+        feedback.textContent = 'Choose a letter or a picture to start.';
+      } else if (result.kind === 'incorrect') {
+        feedback.textContent = 'Not quite. Try another pair!';
+      } else {
+        const letter = alphabet.find(item => item.id === id);
+        const saved = recordMatch(storage, languageCode, alphabet, id);
+        const suffix = saved ? '' : ' (Progress is temporary on this device.)';
+        feedback.textContent = (result.complete ? 'Wonderful! You matched all ' + alphabet.length + ' letters!'
+          : result.roundComplete ? 'Great work! All pairs in this round are matched.'
+          : 'Great match! ' + (letter.uppercase || letter.letterName) + ' is for ' + letter.exampleWord + '!') + suffix;
+      }
+      update();
+      if (result.kind === 'correct') {
+        // Keep keyboard focus within the activity after matched choices become disabled.
+        if (game.complete) replay.focus();
+        else if (game.roundComplete) advance.focus();
+        else choices.find(item => item.side === side && !game.matched.has(item.letter.id))?.choice.focus();
+      }
+    }
+    function advanceGame() {
+      if (!game.nextRound()) return;
+      feedback.textContent = 'Choose a letter or a picture to start.';
+      feedback.setAttribute('data-result','neutral');
+      renderRound(true);
+    }
+    renderRound();
+  }
+  loadAchievements() {
+    const card = this.panel(label('achievements','My Achievements'));
+    const alphabet = language.getAlphabet();
+    const p = storage.getProgress(language.getCurrentLanguage());
+    const entries = [
+      ['Flashcard Explorer',p.lettersEncountered,'flashcard-explorer','Explore all flashcards.'],
+      ['Matching Champion',p.lettersPracticed,'matching-champion','Match every letter to its picture.']
+    ];
+    const list = element('div',undefined,'achievement-list');
+    for (const [title,ids,key,description] of entries) {
+      const count = alphabet.filter(letter => ids.includes(letter.id)).length;
+      const earned = alphabet.length > 0 && count === alphabet.length && p.achievements.includes(key);
+      const item = element('section',undefined,'achievement-item');
+      item.append(element('h3',title),element('p',description),element('strong',(earned ? '✓ Earned · ' : '') + count + ' / ' + alphabet.length));
+      const meter = element('progress');
+      meter.max = alphabet.length || 1; meter.value = count;
+      meter.setAttribute('aria-label',title + ' progress');
+      item.append(meter);
+      list.append(item);
+    }
+    card.append(element('p','Your achievements are saved on this device.'),list);
     this.back(card);
   }
   languageSelect() {
@@ -220,7 +383,7 @@ export class Router {
     }
     difficulty.value = String(p.difficulty);
     this.field(card, label('difficulty','Difficulty'), difficulty);
-    card.append(element('p', 'Difficulty and audio preferences are saved for future activities. Audio is not implemented yet.', 'muted'));
+    card.append(element('p', 'Difficulty changes how many pairs are shown in the matching game (3, 4 or 5). Audio is not implemented yet.', 'muted'));
     const controls = [
       ['speech-toggle','speechEnabled','speech','Speech'],
       ['sound-effects-toggle','soundEffectsEnabled','sound-effects','Sound effects'],
