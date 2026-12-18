@@ -1,4 +1,4 @@
-# ABC Learning Adventure — Two-level test build (0.1.7)
+# ABC Learning Adventure — Two-level test build (0.1.8)
 
 Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels, four selectable learning languages and device-local achievements.
 
@@ -20,7 +20,7 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 
 ## Regenerate the bundled natural English voices (optional, developer only)
 
-All three natural English voice banks are already included in this test build. Players do not need Piper, Python packages or model downloads. To regenerate the recordings for development, run from the repository root:
+All three natural English voice banks are included in this test build. English Y now uses Yo-yo instead of Yak; its word clip temporarily uses the basic voice until the three natural clips are regenerated with `bash tools/setup_english_voices.sh --repair-word y`. Players do not need Piper, Python packages or model downloads. To regenerate the recordings for development, run from the repository root:
 
 ```bash
 bash tools/setup_english_voices.sh
@@ -84,7 +84,7 @@ French is France French and German is Germany German.
 
 ## Development
 
-All 46 illustrations are original local 256-color WebP assets. The language packs share appropriate objects across languages.
+All 47 illustrations are original local 256-color WebP assets. The language packs share appropriate objects across languages.
 English pronunciation plays bundled US English MP3 clips through the browser media output, avoiding system speech engines that may use a different audio output device. The basic voice has 52 clips (about 212 KiB including encoding); three bundled neural banks contain 156 clips (about 1.15 MiB including encoding) and can be regenerated locally using the instructions above. The clips are available without a network connection. Speech playback and voice quality depend on the device/browser; the basic voice was generated with FFmpeg/Flite and the three natural voice banks with Piper on the owner’s NUC. No application dependencies, remote services, online accounts, telemetry or
 player database. Source files use relative paths; the offline cache is scoped
 to the game directory. Save key: `leo-interactive.abc.save`. Progress is

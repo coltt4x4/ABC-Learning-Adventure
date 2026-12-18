@@ -128,6 +128,8 @@ test('language manager loads all four actual alphabet packs and falls back from 
     assert(l.setLanguage('en'));
     assert.equal(l.getAlphabet().map(x=>x.uppercase).join(''),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     assert.equal(l.getAlphabet()[25].exampleWord,'Zebra');
+    assert.equal(l.getAlphabet()[24].exampleWord,'Yo-yo');
+    assert.equal(l.getAlphabet()[24].illustrationId,'yo-yo');
     assert.equal(l.setLanguage('it'),false);
     await assert.rejects(l.loadLanguageData('../unknown'),/Unsupported/);
     assert.equal(document.documentElement.lang,'en');
@@ -169,7 +171,7 @@ test('service worker precaches real files and isolates cache deletion and reques
   let tasks=[];
   callbacks.install({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
-  assert.equal(cacheMap.size,67);
+  assert.equal(cacheMap.size,68);
   tasks=[];
   callbacks.activate({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
@@ -564,7 +566,7 @@ test('bundled neural bank contains all 156 clips and matches the offline cache v
   const extra=await readFile(new URL('../abc/js/multilingual-recordings.js',import.meta.url));
   const suffix=createHash('sha256').update(source).update(extra).digest('hex').slice(0,12);
   const worker=await readFile(new URL('../abc/sw.js',import.meta.url),'utf8');
-  assert(worker.includes("const CACHE = PREFIX + 'v0.1.7-"+suffix+"';"));
+  assert(worker.includes("const CACHE = PREFIX + 'v0.1.8-"+suffix+"';"));
 });
 
 test('every language has unique real picture assets and every matching difficulty reaches its entire alphabet', async () => {

@@ -1,7 +1,7 @@
 // Scope and cache namespace are tied to this game directory, never other apps.
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'leo-interactive-abc-' + SCOPE.pathname + '-';
-const CACHE = PREFIX + 'v0.1.7-0e0c7eddd20b';
+const CACHE = PREFIX + 'v0.1.8-3fe6d2e6b9eb';
 const FILES = [
   './index.html', './css/main.css', './css/responsive.css', './css/accessibility.css',
   './js/app.js', './js/router.js', './js/language.js', './js/storage.js', './js/matching.js',
@@ -53,7 +53,8 @@ const FILES = [
   './assets/illustrations/jacket.webp',
   './assets/illustrations/mouse.webp',
   './assets/illustrations/eagle-owl.webp',
-  './assets/illustrations/pear.webp'
+  './assets/illustrations/pear.webp',
+  './assets/illustrations/yo-yo.webp'
 ].map(path => new URL(path, SCOPE).href);
 const INDEX = new URL('./index.html', SCOPE).href;
 self.addEventListener('install', event => {

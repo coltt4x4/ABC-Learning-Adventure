@@ -228,8 +228,8 @@
       "uppercase": "Y",
       "lowercase": "y",
       "letterName": "Y",
-      "exampleWord": "Yak",
-      "illustrationId": "yak",
+      "exampleWord": "Yo-yo",
+      "illustrationId": "yo-yo",
       "spokenName": "why"
     },
     {
@@ -267,7 +267,7 @@
     "V": "V as in violin",
     "W": "W as in whale",
     "X": "X as in xylophone",
-    "Y": "Y as in yak",
+    "Y": "Y as in yo-yo",
     "Z": "Z as in zebra"
   },
   "vocabulary": {
@@ -295,7 +295,7 @@
     "V": "Violin",
     "W": "Whale",
     "X": "Xylophone",
-    "Y": "Yak",
+    "Y": "Yo-yo",
     "Z": "Zebra"
   },
   "illustrations": {
@@ -323,7 +323,7 @@
     "V": "violin",
     "W": "whale",
     "X": "xylophone",
-    "Y": "yak",
+    "Y": "yo-yo",
     "Z": "zebra"
   },
   "ui": {

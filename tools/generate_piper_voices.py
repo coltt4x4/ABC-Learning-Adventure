@@ -43,6 +43,8 @@ def word_input(letter):
     # articulate, without changing the vocabulary word shown to the learner.
     if letter["exampleWord"].casefold() == "jellyfish":
         return "jelly fish"
+    if letter["exampleWord"].casefold() == "yo-yo":
+        return "yo yo"
     return letter["exampleWord"]
 
 

@@ -1,18 +1,18 @@
 # ABC Learning Adventure — Foundation review
 
-Version 0.1.7 — ready for owner testing; not released.
+Version 0.1.8 — ready for owner testing; not released.
 
 ## Implemented
 
 - Valid browser ES module imports with asynchronous startup and visible error recovery.
-- Four validated language packs: English (26), Spanish (27 including Ñ), French (26), German (26). English navigation with language-specific vocabulary, flashcards, matching and progress. Twenty additional original 256-color picture assets.
+- Four validated language packs: English (26), Spanish (27 including Ñ), French (26), German (26). English navigation with language-specific vocabulary, flashcards, matching and progress. Twenty additional multilingual picture assets plus an original Yo-yo image for English Y, all 256-color WebP.
 - Hash navigation supporting direct routes, Back/Forward and known-route fallback.
 - Accessible settings controls with local persistence; high contrast and reduced motion apply.
 - Versioned namespace-scoped progress, migration, malformed save recovery, safe import/export and reset.
 - Responsive original green/cream visual palette, visible focus, keyboard skip link and touch targets.
 - Level 1: picture-based flashcards with 26 original illustrations, a selectable letter gallery and Previous/Next controls. Flashcard Explorer records all letters viewed, not mastery.
 - Level 2: match letters to pictures in either order across all 26 letters; shuffled picture order, 3–5 pairs per round, gentle retry feedback and replay. Matching Champion requires a correct match for each letter.
-- English pronunciation: separate Hear letter and Hear word controls on flashcards, spoken example words after a correct match, adjustable rate and speech on/off; bundled US English recordings played directly through browser media audio. Settings offers available voice banks, preview, and device-local voice preference. Three complete Piper voice banks (LJ Speech, Kristin and Norman, 156 total clips) are bundled, with the basic voice retained as a fallback. The user reports that the previously identified pronunciation issues have been resolved.
+- English pronunciation: separate Hear letter and Hear word controls on flashcards, spoken example words after a correct match, adjustable rate and speech on/off; bundled US English recordings played directly through browser media audio. Settings offers available voice banks, preview, and device-local voice preference. Three complete Piper voice banks (LJ Speech, Kristin and Norman, 156 total clips) are bundled, with the basic voice retained as a fallback. The user reports that the previously identified pronunciation issues have been resolved. English Y now uses Yo-yo; its new basic voice clip is temporarily shared by the three banks pending owner generation and listening QA of the natural Yo-yo clips.
 - Device-local learning progress and separate achievement criteria; no score for wrong guesses, no account, no timer.
 - Scoped service worker, versioned cache, manifest and original local icons.
 

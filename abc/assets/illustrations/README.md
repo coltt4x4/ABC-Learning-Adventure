@@ -13,3 +13,5 @@ isolated flashcards. Row order: airplane, dolphin, flower, iguana, kiwi;
 rhea, bear, cheese, grapes, wombat; shoe, hedgehog, juice, bowling pin,
 factory; chameleon, jacket, mouse, eagle owl, pear. All final files are
 256 × 256, with at most 256 distinct colors, encoded as lossless WebP.
+
+English Y update: generated a single recognizable red wooden yo-yo on an ivory studio background, with its short cotton string and no text. Final image: `yo-yo.webp` (256 × 256, ≤256 colors). The original yak is retained for the other language packs.
