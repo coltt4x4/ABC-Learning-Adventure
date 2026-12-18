@@ -24,7 +24,21 @@ class VoiceGeneratorTests(unittest.TestCase):
         self.assertEqual(list(clips), list("abcdefghijklmnopqrstuvwxyz"))
         self.assertEqual(run.call_count, 52)
         self.assertEqual(calls[:2], ["[[ ˈeɪ ]]", "Apple"])
+        self.assertEqual(calls[19], "jelly fish")
         self.assertEqual(calls[-2:], ["[[ zˈiː ]]", "Zebra"])
+
+    def test_targeted_word_repair_preserves_letter_and_other_words(self):
+        letters = json.loads((ROOT / "abc/languages/en.json").read_text())["alphabet"]
+        targets = generator.repair_targets(letters, ["a", "z"], ["j", "j"])
+        self.assertEqual([(letter["id"], kind) for letter, kind in targets],
+                         [("a", "letter"), ("j", "word"), ("z", "letter")])
+        bank = {letter["id"]:{"letter":"old-letter","word":"old-word"} for letter in letters}
+        with patch.object(generator, "make_clip", side_effect=lambda phrase,*_: phrase):
+            generator.repair_bank(bank, targets, Path("mock.wav"), lambda *_: None)
+        self.assertEqual(bank["j"], {"letter":"old-letter", "word":"jelly fish"})
+        self.assertEqual(bank["a"], {"letter":"[[ ˈeɪ ]]", "word":"old-word"})
+        self.assertEqual(bank["z"], {"letter":"[[ zˈiː ]]", "word":"old-word"})
+        self.assertEqual(bank["b"], {"letter":"old-letter", "word":"old-word"})
 
     def test_repair_requires_complete_existing_bank(self):
         letters = json.loads((ROOT / "abc/languages/en.json").read_text())["alphabet"]

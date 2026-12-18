@@ -38,6 +38,14 @@ def letter_input(letter):
     return explicit.get(letter["id"], letter["spokenName"])
 
 
+def word_input(letter):
+    # A word boundary makes the compound easier for the voice model to
+    # articulate, without changing the vocabulary word shown to the learner.
+    if letter["exampleWord"].casefold() == "jellyfish":
+        return "jelly fish"
+    return letter["exampleWord"]
+
+
 def make_clip(phrase, wav_path, synthesize):
     synthesize(phrase, wav_path)
     result = subprocess.run(
@@ -56,7 +64,7 @@ def make_bank(letters, wav_path, synthesize):
     clips = {}
     for letter in letters:
         sounds = {}
-        for kind, phrase in (("letter", letter_input(letter)), ("word", letter["exampleWord"])):
+        for kind, phrase in (("letter", letter_input(letter)), ("word", word_input(letter))):
             sounds[kind] = make_clip(phrase, wav_path, synthesize)
         clips[letter["id"]] = sounds
     if len(clips) != 26:
@@ -79,7 +87,20 @@ def load_existing_bank(output, letters):
     return bank
 
 
-def generate(models_dir, repair_letters=None):
+def repair_targets(letters, repair_letters=None, repair_words=None):
+    return [(letter, kind) for letter in letters
+            for kind, selected in (("letter", repair_letters), ("word", repair_words))
+            if letter["id"] in (selected or [])]
+
+
+def repair_bank(bank, selected, wav_path, synthesize):
+    """Replace only the selected recordings; leave all other clips intact."""
+    for letter, kind in selected:
+        phrase = letter_input(letter) if kind == "letter" else word_input(letter)
+        bank[letter["id"]][kind] = make_clip(phrase, wav_path, synthesize)
+
+
+def generate(models_dir, repair_letters=None, repair_words=None):
     # Limit only this short-lived generator's CPU affinity on Linux. No change
     # to system power profiles, fan control, Colibri or other applications.
     if hasattr(os, "sched_getaffinity"):
@@ -101,8 +122,8 @@ def generate(models_dir, repair_letters=None):
         raise RuntimeError("English pack does not contain A–Z in order")
     models_dir.mkdir(parents=True, exist_ok=True)
     output = ROOT / "abc/js/piper-recordings.js"
-    bank = load_existing_bank(output, letters) if repair_letters else {}
-    selected = [letter for letter in letters if letter["id"] in (repair_letters or [])]
+    selected = repair_targets(letters, repair_letters, repair_words)
+    bank = load_existing_bank(output, letters) if selected else {}
     for identifier, label in zip(VOICE_IDS, NAMES, strict=True):
         key = "en_US-" + identifier + "-medium"
         model = models_dir / (key + ".onnx")
@@ -120,12 +141,11 @@ def generate(models_dir, repair_letters=None):
                     voice.synthesize_wav(phrase + ".", wav)
 
             if selected:
-                for letter in selected:
-                    bank[identifier][letter["id"]]["letter"] = make_clip(letter_input(letter), wav_path, synthesize)
+                repair_bank(bank[identifier], selected, wav_path, synthesize)
             else:
                 bank[identifier] = make_bank(letters, wav_path, synthesize)
         del voice
-        corrected = ", ".join(letter["uppercase"] for letter in selected)
+        corrected = ", ".join(letter["uppercase"] if kind == "letter" else letter["exampleWord"] for letter, kind in selected)
         print(f"  {label}: {corrected} corrected" if selected else f"  {label}: 52 clips ready", flush=True)
 
     contents = (
@@ -148,5 +168,7 @@ if __name__ == "__main__":
     parser.add_argument("--models-dir", type=Path, required=True)
     parser.add_argument("--repair-letter", action="append", choices=list("abcdefghijklmnopqrstuvwxyz"),
                         help="Regenerate selected letter names only; repeat the flag for multiple letters")
+    parser.add_argument("--repair-word", action="append", choices=list("abcdefghijklmnopqrstuvwxyz"),
+                        help="Regenerate selected example words only; repeat for multiple words")
     args = parser.parse_args()
-    generate(args.models_dir.resolve(), args.repair_letter)
+    generate(args.models_dir.resolve(), args.repair_letter, args.repair_word)
