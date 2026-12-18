@@ -40,6 +40,7 @@ export class LanguageManager {
   getAlphabet(languageCode = this.currentLanguage) { return this.languageData.get(languageCode)?.alphabet || []; }
   getVocabulary(languageCode = this.currentLanguage) { return this.languageData.get(languageCode)?.vocabulary || {}; }
   getUIStrings(languageCode = this.currentLanguage) { return this.languageData.get(languageCode)?.ui || {}; }
+  getLocale(languageCode = this.currentLanguage) { return this.languageData.get(languageCode)?.locale || ''; }
   getCurrentLanguage() { return this.currentLanguage; }
   getSupportedLanguages() { return [...this.languageData.keys()]; }
   getLanguageName(languageCode) { return this.languageData.get(languageCode)?.nativeName || languageCode; }

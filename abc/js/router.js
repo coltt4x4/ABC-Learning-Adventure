@@ -1,6 +1,7 @@
 import {languageManager as language} from './language.js';
 import {storageManager as storage} from './storage.js';
 import {MatchingGame, recordFlashcard, recordMatch} from './matching.js';
+import {Pronunciation} from './speech.js';
 
 const MODES = [
   ['learn','learn','Learn the Alphabet'], ['find-letter','find','Find the Letter'],
@@ -43,9 +44,10 @@ export function applyPreferences() {
   document.documentElement.classList.toggle('reduced-motion', p.reducedMotion);
 }
 export class Router {
-  constructor(container) { this.container = container; this.currentRoute = null; }
+  constructor(container, speech = new Pronunciation()) { this.container = container; this.currentRoute = null; this.speech = speech; }
   init() {
     window.addEventListener('hashchange', () => this.renderLocation(true));
+    window.addEventListener('pagehide', () => this.speech.cancel());
     // Hash routing handles Back, Forward and direct links without pushing new history on render.
     this.renderLocation(false);
     return this;
@@ -56,6 +58,7 @@ export class Router {
     else location.hash = next;
   }
   renderLocation(focus) {
+    this.speech.cancel();
     const hash = location.hash.slice(1);
     const route = routes.has(hash) ? hash : 'home';
     if (hash !== route) history.replaceState(null, '', '#' + route);
@@ -149,7 +152,15 @@ export class Router {
     const next = button('Next →', () => select(index + 1), 'btn btn-primary');
     const navigation = element('div', undefined, 'study-nav');
     navigation.append(prev, position, next);
-    study.append(content, navigation);
+    const audioControls = element('div', undefined, 'pronunciation-controls');
+    const audioStatus = element('p', '', 'pronunciation-status');
+    audioStatus.setAttribute('role','status');
+    const speak = kind => this.speech.play(alphabet[index], kind, language.getLocale(), storage.getPreferences(),
+      message => { audioStatus.textContent = message; });
+    const hearLetter = button('🔊 Hear letter', () => speak('letter'));
+    const hearWord = button('🔊 Hear word', () => speak('word'));
+    audioControls.append(hearLetter, hearWord);
+    study.append(content, audioControls, audioStatus, navigation);
     const letters = element('ul', undefined, 'alphabet-grid');
     const choices = [];
     for (const [i, letter] of alphabet.entries()) {
@@ -163,7 +174,10 @@ export class Router {
       letters.append(item);
       choices.push(choice);
     }
+    const speech = this.speech;
     function select(i, moveFocus = false) {
+      speech.cancel();
+      audioStatus.textContent = '';
       index = Math.min(alphabet.length - 1, Math.max(0, i));
       const letter = alphabet[index];
       recordFlashcard(storage, languageCode, alphabet, letter.id);
@@ -172,6 +186,8 @@ export class Router {
       explored.textContent = count === alphabet.length ? 'All ' + alphabet.length + ' flashcards explored! Try Level 2.' : count + ' of ' + alphabet.length + ' flashcards explored';
       const word = element('div', undefined, 'study-letter');
       word.append(element('strong', letterPair(letter), 'study-pair'), element('span', letter.exampleWord, 'study-word'));
+      hearLetter.setAttribute('aria-label', 'Hear letter ' + letter.letterName);
+      hearWord.setAttribute('aria-label', 'Hear word ' + letter.exampleWord);
       const large = picture(letter, 'study-picture');
       content.replaceChildren(word, large);
       position.textContent = letter.exampleWord + ' · ' + (index + 1) + ' / ' + alphabet.length;
@@ -205,6 +221,8 @@ export class Router {
       return;
     }
     const size = [3,4,5][storage.getPreferences().difficulty - 1] || 3;
+    const speech = this.speech;
+    const locale = language.getLocale();
     let game = new MatchingGame(alphabet, size);
     card.append(element('p','Pick a letter and then its picture, or pick the picture first!'));
     const scoreboard = element('div', undefined, 'match-scoreboard');
@@ -219,6 +237,8 @@ export class Router {
     const advance = button('Next round →', advanceGame, 'btn btn-primary');
     advance.hidden = true;
     const replay = button('Play again', () => {
+      speech.cancel();
+      audioStatus.textContent = '';
       game = new MatchingGame(alphabet, size);
       feedback.textContent = 'Choose a letter or a picture to start.';
       feedback.setAttribute('data-result','neutral');
@@ -226,7 +246,9 @@ export class Router {
     }, 'btn btn-outline');
     replay.hidden = true;
     actions.append(advance,replay,button('Review flashcards', () => this.navigateTo('learn')));
-    card.append(scoreboard,feedback,board,actions);
+    const audioStatus = element('p', '', 'pronunciation-status');
+    audioStatus.setAttribute('role','status');
+    card.append(scoreboard,feedback,board,audioStatus,actions);
     this.back(card);
     let choices = [];
     function makeColumn(name, items, side) {
@@ -286,6 +308,9 @@ export class Router {
         feedback.textContent = 'Not quite. Try another pair!';
       } else {
         const letter = alphabet.find(item => item.id === id);
+        const preferences = storage.getPreferences();
+        if (preferences.speechEnabled) speech.play(letter, 'word', locale, preferences,
+          message => { audioStatus.textContent = message; });
         const saved = recordMatch(storage, languageCode, alphabet, id);
         const suffix = saved ? '' : ' (Progress is temporary on this device.)';
         feedback.textContent = (result.complete ? 'Wonderful! You matched all ' + alphabet.length + ' letters!'
@@ -301,6 +326,8 @@ export class Router {
       }
     }
     function advanceGame() {
+      speech.cancel();
+      audioStatus.textContent = '';
       if (!game.nextRound()) return;
       feedback.textContent = 'Choose a letter or a picture to start.';
       feedback.setAttribute('data-result','neutral');
@@ -356,6 +383,7 @@ export class Router {
     return node;
   }
   save(patch, status) {
+    if (patch.speechEnabled === false || Object.hasOwn(patch, 'language')) this.speech.cancel();
     const ok = storage.setPreferences(patch);
     applyPreferences();
     status.textContent = ok ? 'Preferences saved on this device.' : storage.warning || 'Changes are temporary.';
@@ -383,7 +411,7 @@ export class Router {
     }
     difficulty.value = String(p.difficulty);
     this.field(card, label('difficulty','Difficulty'), difficulty);
-    card.append(element('p', 'Difficulty changes how many pairs are shown in the matching game (3, 4 or 5). Audio is not implemented yet.', 'muted'));
+    card.append(element('p', 'Difficulty changes how many pairs are shown in the matching game (3, 4 or 5). Speech controls pronunciation in flashcards and correct matches. Music and sound effects are planned.', 'muted'));
     const controls = [
       ['speech-toggle','speechEnabled','speech','Speech'],
       ['sound-effects-toggle','soundEffectsEnabled','sound-effects','Sound effects'],

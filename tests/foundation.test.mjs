@@ -155,16 +155,16 @@ test('service worker precaches real files and isolates cache deletion and reques
   vm.runInNewContext(source,{
     URL, fetch:async request=>'network:'+request.url,
     self:{registration:{scope},addEventListener:(name,fn)=>callbacks[name]=fn,clients:{claim:async()=>{}},skipWaiting:async()=>{}},
-    caches:{open:async()=>cache,keys:async()=>['leo-interactive-other','leo-interactive-abc-/abc/-old','leo-interactive-abc-/another/abc/-old','leo-interactive-abc-/abc/-v0.1.3'],delete:async k=>removed.push(k)}
+    caches:{open:async()=>cache,keys:async()=>['leo-interactive-other','leo-interactive-abc-/abc/-old','leo-interactive-abc-/another/abc/-old','leo-interactive-abc-/abc/-v0.1.3','leo-interactive-abc-/abc/-v0.1.4'],delete:async k=>removed.push(k)}
   });
   let tasks=[];
   callbacks.install({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
-  assert.equal(cacheMap.size,40);
+  assert.equal(cacheMap.size,42);
   tasks=[];
   callbacks.activate({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
-  assert.deepEqual(removed,['leo-interactive-abc-/abc/-old']);
+  assert.deepEqual(removed,['leo-interactive-abc-/abc/-old','leo-interactive-abc-/abc/-v0.1.3']);
   const request=async(url,mode='navigate')=>{
     let answer;
     callbacks.fetch({request:{url,mode,method:'GET'},respondWith:p=>answer=p});
@@ -221,15 +221,25 @@ test('router renders actual alphabet, navigates without changing history during 
     await languageManager.init();
     storageManager.init();
     const {Router}=await import('../abc/js/router.js');
-    const r=new Router(root).init();
+    const spoken=[];
+    let cancelled=0;
+    const mockSpeech={cancel(){cancelled++;},play(letter,kind,locale,prefs){spoken.push([letter.id,kind,locale,prefs.speechRate]);}};
+    const r=new Router(root,mockSpeech).init();
     assert.equal(r.currentRoute,'home');
     assert.equal(root.queryAll(n=>n.disabled===true).length,0);
     assert(root.find(n=>n.textContent==='Start matching'));
     root.find(n=>n.tagName==='button'&&n.textContent==='Start flashcards').click();
     assert.equal(r.currentRoute,'learn'); assert.equal(root.queryAll(n=>n.className==='letter-card').length,26);
     assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/apple.webp');
+    root.find(n=>n['aria-label']==='Hear letter A').click();
+    root.find(n=>n['aria-label']==='Hear word Apple').click();
+    assert.deepEqual(spoken,[['a','letter','en-US',.8],['a','word','en-US',.8]]);
+    const stopped=cancelled;
     root.find(n=>n.textContent==='Next →').click();
+    assert(cancelled>stopped);
     assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/ball.webp');
+    root.find(n=>n['aria-label']==='Hear word Ball').click();
+    assert.deepEqual(spoken.at(-1),['b','word','en-US',.8]);
     root.find(n=>n['aria-label']==='Z z, Zebra').click();
     assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/zebra.webp');
     assert.equal(root.find(n=>n.textContent==='Next →').disabled,true);
@@ -241,7 +251,9 @@ test('router renders actual alphabet, navigates without changing history during 
     choose('letter','a').click(); choose('picture','b').click();
     assert.equal(root.find(n=>n.className==='match-feedback').textContent,'Not quite. Try another pair!');
     assert.equal(storageManager.getProgress('en').lettersPracticed.length,0);
+    assert.equal(spoken.length,3);
     choose('picture','a').click(); choose('letter','a').click();
+    assert.deepEqual(spoken.at(-1),['a','word','en-US',.8]);
     assert.equal(choose('letter','a').disabled,true);
     assert.equal(choose('picture','a').disabled,true);
     choose('letter','b').click(); choose('picture','b').click();
@@ -344,4 +356,88 @@ test('flashcard exploration and matching awards persist separately; replay incre
   assert.deepEqual(p.lettersPracticed,['a','b','c']);
   assert.deepEqual(p.correctAnswers,{a:2,b:1,c:1});
   assert.deepEqual(s.getProgress('es').achievements,[]);
+});
+
+test('local speech selects the exact locale without sending words to remote services', async () => {
+  const {Pronunciation, localVoice}=await import('../abc/js/speech.js');
+  const remote={lang:'en-US',localService:false,default:true};
+  const wrong={lang:'es-US',localService:true,default:true};
+  const gb={lang:'en-GB',localService:true,default:true};
+  const us={lang:'en-US',localService:true};
+  const synth={ getVoices:()=>[remote,wrong,gb,us], spoken:[],cancelled:0,
+    speak(u){this.spoken.push(u);u.onstart();}, cancel(){this.cancelled++;} };
+  class Utterance { constructor(text){this.text=text;} }
+  const speech=new Pronunciation({synth,Utterance});
+  const prefs={speechEnabled:true,speechRate:.9};
+  const letter={id:'a',letterName:'A',spokenName:'ay',exampleWord:'Apple'};
+  const messages=[];
+  assert.equal(localVoice(synth,'en-US'),us);
+  assert.equal(localVoice(synth,'en-AU'),gb);
+  assert.equal(localVoice(synth,'fr-FR'),null);
+  assert(speech.play(letter,'letter','en-US',prefs,m=>messages.push(m)));
+  assert.equal(synth.spoken[0].text,'ay');
+  assert.equal(synth.spoken[0].voice,us);
+  assert.equal(synth.spoken[0].rate,.9);
+  assert(speech.play(letter,'word','en-US',prefs,m=>messages.push(m)));
+  assert.equal(synth.spoken[1].text,'Apple');
+  assert.equal(synth.cancelled,1);
+  synth.spoken[0].onend(); // stale event cannot change the current status
+  assert.equal(messages.at(-1),'Playing pronunciation…');
+  synth.spoken[1].onend();
+  assert.equal(messages.at(-1),'');
+  assert.equal(speech.play(letter,'word','en-US',{...prefs,speechEnabled:false},m=>messages.push(m)),false);
+  assert.match(messages.at(-1),/turned off/);
+  assert.equal(synth.spoken.length,2);
+});
+
+test('bundled audio covers both sounds for every English letter and works without installed voices', async () => {
+  const {Pronunciation}=await import('../abc/js/speech.js');
+  const {ENGLISH_AUDIO}=await import('../abc/js/en-pronunciation.js');
+  const pack=JSON.parse(await readFile(new URL('../abc/languages/en.json', import.meta.url),'utf8'));
+  assert.equal(Object.keys(ENGLISH_AUDIO).length,26);
+  for(const letter of pack.alphabet) {
+    assert.equal(typeof letter.spokenName,'string');
+    for(const kind of ['letter','word']) {
+      const bytes=Buffer.from(ENGLISH_AUDIO[letter.id][kind],'base64');
+      assert(bytes.length>500);
+      assert(bytes.subarray(0,3).toString()==='ID3' || bytes[0]===0xff);
+    }
+  }
+  assert.equal(pack.alphabet.at(-1).spokenName,'zee');
+  const players=[];
+  class Audio {
+    constructor(src){this.src=src;this.preservesPitch=false;players.push(this);}
+    play(){this.started=true;return Promise.resolve();}
+    pause(){this.paused=true;}
+  }
+  const speech=new Pronunciation({synth:{getVoices:()=>[{localService:false,lang:'en-US'}]},Audio});
+  const prefs={speechEnabled:true,speechRate:.8};
+  const messages=[];
+  assert(speech.play(pack.alphabet[0],'letter','en-US',prefs,m=>messages.push(m)));
+  assert.equal(players[0].src,'data:audio/mpeg;base64,'+ENGLISH_AUDIO.a.letter);
+  assert.equal(players[0].playbackRate,.8);
+  assert.equal(players[0].preservesPitch,true);
+  assert(speech.play(pack.alphabet[0],'word','en-US',prefs,m=>messages.push(m)));
+  assert(players[0].paused);
+  assert.equal(players[1].src,'data:audio/mpeg;base64,'+ENGLISH_AUDIO.a.word);
+  players[0].onended();
+  assert.equal(messages.at(-1),'Playing pronunciation…');
+  speech.cancel();
+  assert(players[1].paused);
+  assert.equal(speech.play(pack.alphabet[0],'word','es-ES',prefs,m=>messages.push(m)),false);
+  assert.match(messages.at(-1),/unavailable/);
+  assert.equal(players.length,2);
+});
+
+test('failed local voice falls back to the packaged English clip', async () => {
+  const {Pronunciation}=await import('../abc/js/speech.js');
+  const played=[];
+  class Audio { constructor(src){played.push(src);} play(){return Promise.resolve();} pause(){} }
+  class Utterance { constructor(text){this.text=text;} }
+  const synth={getVoices:()=>[{lang:'en-US',localService:true}],speak(u){u.onerror();},cancel(){}};
+  const speech=new Pronunciation({synth,Utterance,Audio});
+  assert(speech.play({id:'a',spokenName:'ay',exampleWord:'Apple'},'word','en-US',{speechEnabled:true,speechRate:.8}));
+  assert.equal(played.length,1);
+  assert(played[0].startsWith('data:audio/mpeg;base64,'));
+  speech.cancel();
 });

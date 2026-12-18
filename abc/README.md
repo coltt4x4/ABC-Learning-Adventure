@@ -1,4 +1,4 @@
-# ABC Learning Adventure — Two-level test build (0.1.3)
+# ABC Learning Adventure — Two-level test build (0.1.4)
 
 Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels and device-local achievements.
 
@@ -9,10 +9,10 @@ Free, privacy-conscious alphabet learning by Leo Interactive. This test build pr
 3. Run:
 
    ```bash
-   python3 -m http.server 8080 --bind 127.0.0.1
+   python3 -m http.server 8081 --bind 127.0.0.1
    ```
 
-4. Open http://127.0.0.1:8080/abc/ in Firefox or Chromium.
+4. Open http://127.0.0.1:8081/abc/ in Firefox or Chromium.
 5. Press Ctrl+C in the server terminal to stop it.
 
 Do not double-click index.html: ES modules, JSON fetch and the offline service
@@ -21,13 +21,13 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 ## Test checklist
 
 - Main menu shows Level 1 flashcards and Level 2 matching; both are available so learners can study or practice at their own pace.
-- Level 1 shows 26 uppercase/lowercase pairs, recognizable original pictures, and example words. Check the large A–Z study card, Previous/Next and the selectable picture gallery.
-- Level 2 shows shuffled pictures alongside letters. Select a letter, then its picture (or the reverse). Incorrect pairs give a gentle retry; correct pairs show a check mark and are locked. Complete all pairs and select Next round until all 26 letters are matched. Play again starts a new game.
+- Level 1 shows 26 uppercase/lowercase pairs, recognizable original pictures, and example words. Check the large A–Z study card, Previous/Next and the selectable picture gallery. Tap Hear letter and Hear word separately on each card; navigating to another card cancels ongoing pronunciation.
+- Level 2 shows shuffled pictures alongside letters. Select a letter, then its picture (or the reverse). Incorrect pairs give a gentle retry; correct pairs show a check mark, are locked and pronounce the matched word if speech is enabled. Complete all pairs and select Next round until all 26 letters are matched. Play again starts a new game.
 - My Achievements shows Flashcard Explorer after exploring all 26 flashcards and Matching Champion after matching each of the 26 letters at least once. Flashcard exploration is not counted as a correct answer. Unique-letter progress and correct-answer counts are saved per language. Individual in-progress rounds restart when leaving or reloading the activity; accumulated learning progress remains.
 - Language offers English only, with additional language packs planned.
 - Change difficulty, speech/sounds/music, high contrast, reduced motion and speech
   rate; reload; confirm the preferences are retained. The two accessibility
-  modes apply now; difficulty sets 3, 4 or 5 pairs per round (the final round may be smaller). Audio preferences are saved for future activities.
+  modes apply now; difficulty sets 3, 4 or 5 pairs per round (the final round may be smaller). Speech and speech rate apply to pronunciation now. Music and sound-effects preferences are saved for future activities.
 - Use browser Back and Forward, and keyboard Tab/Enter, to navigate.
 - Narrow the browser to phone width and check that everything remains readable.
 - Export progress, reset the game's progress, then import the exported file.
@@ -39,7 +39,7 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 ## Development
 
 All 26 original illustrations are local 256-color WebP assets (about 719 KiB total).
-No application dependencies, remote services, online accounts, telemetry or
+English speech uses an available on-device English voice, preferring US English. If unavailable or if it fails, 52 bundled synthetic US English MP3 clips (about 212 KiB including encoding) are available without a network connection. Speech playback and voice quality depend on the device/browser; the bundled voice was generated locally using FFmpeg/Flite. No application dependencies, remote services, online accounts, telemetry or
 player database. Source files use relative paths; the offline cache is scoped
 to the game directory. Save key: `leo-interactive.abc.save`. Progress is
 separated by language. Backups of malformed saves use namespaced recovery keys.
@@ -55,7 +55,7 @@ From the repository root, with a recent Node.js installation (tested on Node 24)
 node --test tests/foundation.test.mjs
 ```
 
-These tests exercise matching rules, both selection orders, complete 26-letter progression, achievement persistence, storage, language loading, router behavior using a DOM double, service-worker logic using a cache double, and packaged assets.
+These tests exercise pronunciation routing, local voice selection, offline audio coverage and matching rules, both selection orders, complete 26-letter progression, achievement persistence, storage, language loading, router behavior using a DOM double, service-worker logic using a cache double, and packaged assets.
 For real browser smoke tests, Python Playwright and Chromium must be installed:
 
 ```bash
@@ -67,7 +67,7 @@ working Chromium binary if needed.
 
 ## Remaining work
 
-Additional game activities, pronunciation, audio, more languages, and device-specific accessibility/installability checks remain
+Additional game activities, music, sound effects, more languages, and device-specific accessibility/installability checks remain
 pending. WCAG 2.2 AA is a design target, not a verified certification.
 
 See DEVELOPMENT_STATUS.md. MIT license (repository root).

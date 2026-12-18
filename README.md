@@ -8,10 +8,10 @@ instructions](abc/README.md) and [development status](abc/DEVELOPMENT_STATUS.md)
 Start from the repository root:
 
 ```bash
-python3 -m http.server 8080 --bind 127.0.0.1
+python3 -m http.server 8081 --bind 127.0.0.1
 ```
 
-Open http://127.0.0.1:8080/abc/ in your browser. No online account or application
+Open http://127.0.0.1:8081/abc/ in your browser. No online account or application
 dependencies are needed.
 
-Not released; flashcards and letter-picture matching are available, with audio and additional languages planned.
+Not released; flashcards and letter-picture matching are available, with English pronunciation available in both levels. Additional languages are planned.

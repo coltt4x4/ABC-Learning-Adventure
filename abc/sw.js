@@ -1,10 +1,11 @@
 // Scope and cache namespace are tied to this game directory, never other apps.
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'leo-interactive-abc-' + SCOPE.pathname + '-';
-const CACHE = PREFIX + 'v0.1.3';
+const CACHE = PREFIX + 'v0.1.4';
 const FILES = [
   './index.html', './css/main.css', './css/responsive.css', './css/accessibility.css',
   './js/app.js', './js/router.js', './js/language.js', './js/storage.js', './js/matching.js',
+  './js/speech.js', './js/en-pronunciation.js',
   './languages/en.json', './manifest.webmanifest', './assets/icons/leo-logo.svg',
   './assets/icons/icon-192.png', './assets/icons/icon-512.png',
   './assets/illustrations/apple.webp',

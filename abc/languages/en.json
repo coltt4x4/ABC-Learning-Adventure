@@ -13,7 +13,8 @@
       "lowercase": "a",
       "letterName": "A",
       "exampleWord": "Apple",
-      "illustrationId": "apple"
+      "illustrationId": "apple",
+      "spokenName": "ay"
     },
     {
       "id": "b",
@@ -21,7 +22,8 @@
       "lowercase": "b",
       "letterName": "B",
       "exampleWord": "Ball",
-      "illustrationId": "ball"
+      "illustrationId": "ball",
+      "spokenName": "bee"
     },
     {
       "id": "c",
@@ -29,7 +31,8 @@
       "lowercase": "c",
       "letterName": "C",
       "exampleWord": "Cat",
-      "illustrationId": "cat"
+      "illustrationId": "cat",
+      "spokenName": "see"
     },
     {
       "id": "d",
@@ -37,7 +40,8 @@
       "lowercase": "d",
       "letterName": "D",
       "exampleWord": "Dog",
-      "illustrationId": "dog"
+      "illustrationId": "dog",
+      "spokenName": "dee"
     },
     {
       "id": "e",
@@ -45,7 +49,8 @@
       "lowercase": "e",
       "letterName": "E",
       "exampleWord": "Elephant",
-      "illustrationId": "elephant"
+      "illustrationId": "elephant",
+      "spokenName": "ee"
     },
     {
       "id": "f",
@@ -53,7 +58,8 @@
       "lowercase": "f",
       "letterName": "F",
       "exampleWord": "Fish",
-      "illustrationId": "fish"
+      "illustrationId": "fish",
+      "spokenName": "eff"
     },
     {
       "id": "g",
@@ -61,7 +67,8 @@
       "lowercase": "g",
       "letterName": "G",
       "exampleWord": "Giraffe",
-      "illustrationId": "giraffe"
+      "illustrationId": "giraffe",
+      "spokenName": "gee"
     },
     {
       "id": "h",
@@ -69,7 +76,8 @@
       "lowercase": "h",
       "letterName": "H",
       "exampleWord": "House",
-      "illustrationId": "house"
+      "illustrationId": "house",
+      "spokenName": "aitch"
     },
     {
       "id": "i",
@@ -77,7 +85,8 @@
       "lowercase": "i",
       "letterName": "I",
       "exampleWord": "Ice Cream",
-      "illustrationId": "ice-cream"
+      "illustrationId": "ice-cream",
+      "spokenName": "eye"
     },
     {
       "id": "j",
@@ -85,7 +94,8 @@
       "lowercase": "j",
       "letterName": "J",
       "exampleWord": "Jellyfish",
-      "illustrationId": "jellyfish"
+      "illustrationId": "jellyfish",
+      "spokenName": "jay"
     },
     {
       "id": "k",
@@ -93,7 +103,8 @@
       "lowercase": "k",
       "letterName": "K",
       "exampleWord": "Kangaroo",
-      "illustrationId": "kangaroo"
+      "illustrationId": "kangaroo",
+      "spokenName": "kay"
     },
     {
       "id": "l",
@@ -101,7 +112,8 @@
       "lowercase": "l",
       "letterName": "L",
       "exampleWord": "Lion",
-      "illustrationId": "lion"
+      "illustrationId": "lion",
+      "spokenName": "ell"
     },
     {
       "id": "m",
@@ -109,7 +121,8 @@
       "lowercase": "m",
       "letterName": "M",
       "exampleWord": "Monkey",
-      "illustrationId": "monkey"
+      "illustrationId": "monkey",
+      "spokenName": "em"
     },
     {
       "id": "n",
@@ -117,7 +130,8 @@
       "lowercase": "n",
       "letterName": "N",
       "exampleWord": "Nest",
-      "illustrationId": "nest"
+      "illustrationId": "nest",
+      "spokenName": "en"
     },
     {
       "id": "o",
@@ -125,7 +139,8 @@
       "lowercase": "o",
       "letterName": "O",
       "exampleWord": "Orange",
-      "illustrationId": "orange"
+      "illustrationId": "orange",
+      "spokenName": "oh"
     },
     {
       "id": "p",
@@ -133,7 +148,8 @@
       "lowercase": "p",
       "letterName": "P",
       "exampleWord": "Panda",
-      "illustrationId": "panda"
+      "illustrationId": "panda",
+      "spokenName": "pee"
     },
     {
       "id": "q",
@@ -141,7 +157,8 @@
       "lowercase": "q",
       "letterName": "Q",
       "exampleWord": "Queen",
-      "illustrationId": "queen"
+      "illustrationId": "queen",
+      "spokenName": "cue"
     },
     {
       "id": "r",
@@ -149,7 +166,8 @@
       "lowercase": "r",
       "letterName": "R",
       "exampleWord": "Rabbit",
-      "illustrationId": "rabbit"
+      "illustrationId": "rabbit",
+      "spokenName": "are"
     },
     {
       "id": "s",
@@ -157,7 +175,8 @@
       "lowercase": "s",
       "letterName": "S",
       "exampleWord": "Snake",
-      "illustrationId": "snake"
+      "illustrationId": "snake",
+      "spokenName": "ess"
     },
     {
       "id": "t",
@@ -165,7 +184,8 @@
       "lowercase": "t",
       "letterName": "T",
       "exampleWord": "Tiger",
-      "illustrationId": "tiger"
+      "illustrationId": "tiger",
+      "spokenName": "tee"
     },
     {
       "id": "u",
@@ -173,7 +193,8 @@
       "lowercase": "u",
       "letterName": "U",
       "exampleWord": "Umbrella",
-      "illustrationId": "umbrella"
+      "illustrationId": "umbrella",
+      "spokenName": "you"
     },
     {
       "id": "v",
@@ -181,7 +202,8 @@
       "lowercase": "v",
       "letterName": "V",
       "exampleWord": "Violin",
-      "illustrationId": "violin"
+      "illustrationId": "violin",
+      "spokenName": "vee"
     },
     {
       "id": "w",
@@ -189,7 +211,8 @@
       "lowercase": "w",
       "letterName": "W",
       "exampleWord": "Whale",
-      "illustrationId": "whale"
+      "illustrationId": "whale",
+      "spokenName": "double you"
     },
     {
       "id": "x",
@@ -197,7 +220,8 @@
       "lowercase": "x",
       "letterName": "X",
       "exampleWord": "Xylophone",
-      "illustrationId": "xylophone"
+      "illustrationId": "xylophone",
+      "spokenName": "ex"
     },
     {
       "id": "y",
@@ -205,7 +229,8 @@
       "lowercase": "y",
       "letterName": "Y",
       "exampleWord": "Yak",
-      "illustrationId": "yak"
+      "illustrationId": "yak",
+      "spokenName": "why"
     },
     {
       "id": "z",
@@ -213,7 +238,8 @@
       "lowercase": "z",
       "letterName": "Z",
       "exampleWord": "Zebra",
-      "illustrationId": "zebra"
+      "illustrationId": "zebra",
+      "spokenName": "zee"
     }
   ],
   "pronunciation": {
