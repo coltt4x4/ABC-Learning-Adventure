@@ -20,7 +20,7 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 
 ## Regenerate the bundled natural English voices (optional, developer only)
 
-All three natural English voice banks are included in this test build. English Y now uses Yo-yo instead of Yak; its word clip temporarily uses the basic voice until the three natural clips are regenerated with `bash tools/setup_english_voices.sh --repair-word y`. Players do not need Piper, Python packages or model downloads. To regenerate the recordings for development, run from the repository root:
+All three natural English voice banks are included in this test build. English Y uses Yo-yo instead of Yak; the owner-regenerated natural word recordings for Yo-yo and Violin are now bundled. Players do not need Piper, Python packages or model downloads. To regenerate the recordings for development, run from the repository root:
 
 ```bash
 bash tools/setup_english_voices.sh
@@ -42,10 +42,9 @@ See [voice credits](VOICE_CREDITS.md) for provenance.
 
 ## Generate the three additional voices (owner/developer only)
 
-This build includes complete visual activities for Spanish, French and German;
-English recordings are already bundled. The new languages use a matching local
-device voice if available until the prepared recording bank is generated. On
-the NUC run:
+This language-review preview includes complete activities and bundled pronunciation
+recordings for all four languages. Players do not need to install Piper.
+To regenerate the three non-English banks on the NUC run:
 
 ```bash
 bash tools/setup_multilingual_voices.sh
@@ -55,10 +54,9 @@ This reuses the existing Piper environment and cached models. It downloads
 CarlFM (Spanish, Spain; x_low quality), SIWIS (French, medium), and
 Thorsten (German, medium). It generates 158 clips: 54 Spanish, 52 French, 52 German. The
 English clips and English voice preference are not modified. Actual speech
-quality requires owner listening tests. Refresh the game twice and choose a
-language; Settings will show its bundled voice once generated. Share
-`abc/js/multilingual-recordings.js` and `abc/sw.js` after QA for inclusion
-in the repository. Players will not require Piper once the recordings are bundled.
+quality still requires fluent-speaker listening review. Refresh the game twice
+and choose a language; Settings shows its bundled voice. After further repairs,
+share the regenerated banks and service worker for inclusion in the repository.
 Use `--language es` (or `fr`/`de`) to generate a single language, and
 `--language es --repair-letter ñ` or `--language es --repair-word ñ` for
 individual corrections. To update Spanish to speak bare letter names without

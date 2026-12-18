@@ -457,7 +457,7 @@ test('bundled audio covers both sounds for every English letter and works withou
     play(){this.started=true;return Promise.resolve();}
     pause(){this.paused=true;}
   }
-  const speech=new Pronunciation({synth:{getVoices:()=>[{localService:false,lang:'en-US'}]},Audio,recordings:{}});
+  const speech=new Pronunciation({synth:{getVoices:()=>[{localService:false,lang:'en-US'}]},Audio,recordings:{},multilingualRecordings:{}});
   const prefs={speechEnabled:true,speechRate:.8};
   const messages=[];
   assert(speech.play(pack.alphabet[0],'letter','en-US',prefs,m=>messages.push(m)));
@@ -484,7 +484,7 @@ test('English playback uses browser media audio even when a system voice is inst
   class Utterance { constructor(text){this.text=text;} }
   let nativeCalls=0;
   const synth={getVoices:()=>[{lang:'en-US',localService:true}],speak(){nativeCalls++;},cancel(){}};
-  const speech=new Pronunciation({synth,Utterance,Audio,recordings:{}});
+  const speech=new Pronunciation({synth,Utterance,Audio,recordings:{},multilingualRecordings:{}});
   assert(speech.play({id:'a',spokenName:'ay',exampleWord:'Apple'},'word','en-US',{speechEnabled:true,speechRate:.8}));
   assert.equal(played.length,1);
   assert.equal(nativeCalls,0);
@@ -615,4 +615,29 @@ test('new-language pronunciation uses its own bank and never English recordings 
   assert.equal(speech.play(spanish[0],'word','fr-FR',prefs),false);
   assert.equal(played.length,1);
   speech.cancel();
+});
+
+test('review build contains complete distinct bundled audio for all additional languages', async () => {
+  const {MULTILINGUAL_AUDIO}=await import('../abc/js/multilingual-recordings.js');
+  const {availableLanguageVoices}=await import('../abc/js/speech.js');
+  let total=0;
+  for(const [code,voice] of Object.entries({es:'carlfm',fr:'siwis',de:'thorsten'})) {
+    const {alphabet,locale}=JSON.parse(await readFile(new URL('../abc/languages/'+code+'.json',import.meta.url),'utf8'));
+    const bank=MULTILINGUAL_AUDIO[code][voice];
+    assert.deepEqual(Object.keys(bank).sort(),alphabet.map(letter=>letter.id).sort());
+    assert.deepEqual(availableLanguageVoices(locale,alphabet).map(v=>v.id),[voice]);
+    const distinct=new Set();
+    for(const {id} of alphabet) {
+      assert.deepEqual(Object.keys(bank[id]).sort(),['letter','word']);
+      for(const clip of Object.values(bank[id])) {
+        const data=Buffer.from(clip,'base64');
+        assert(data.length>500);
+        assert(data.subarray(0,3).toString()==='ID3' || data[0]===0xff);
+        total++;
+      }
+      distinct.add(bank[id].letter);
+    }
+    assert.equal(distinct.size,alphabet.length);
+  }
+  assert.equal(total,158);
 });
