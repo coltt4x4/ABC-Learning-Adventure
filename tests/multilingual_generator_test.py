@@ -11,6 +11,11 @@ import generate_multilingual_voices as generator
 
 
 class MultilingualGeneratorTests(unittest.TestCase):
+    def test_selected_spanish_voice_matches_spain_locale(self):
+        pack=json.loads((ROOT/"abc/languages/es.json").read_text())
+        self.assertEqual(pack["locale"],"es-ES")
+        self.assertEqual(generator.VOICES["es"],("carlfm","es_ES-carlfm-x_low"))
+
     def test_every_language_has_complete_synthesis_inputs(self):
         for code,count in {"es":27,"fr":26,"de":26}.items():
             letters=json.loads((ROOT/"abc/languages"/(code+".json")).read_text())["alphabet"]

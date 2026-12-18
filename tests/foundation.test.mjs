@@ -120,7 +120,7 @@ test('language manager loads all four actual alphabet packs and falls back from 
     assert.deepEqual(l.getSupportedLanguages(),['en','es','fr','de']);
     assert.equal(l.getAlphabet().map(x=>x.uppercase).join(''),'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ');
     assert.equal(l.getAlphabet()[14].exampleWord,'ñandú');
-    assert.equal(l.getLocale(),'es-MX');
+    assert.equal(l.getLocale(),'es-ES');
     assert(l.setLanguage('fr'));
     assert.equal(l.getAlphabet()[4].exampleWord,'éléphant');
     assert(l.setLanguage('de'));
@@ -310,15 +310,15 @@ test('router renders actual alphabet, navigates without changing history during 
     assert.equal(root.queryAll(n=>n.className==='letter-card').length,27);
     root.find(n=>n['aria-label']==='Ñ ñ, ñandú').click();
     assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/rhea.webp');
-    assert.equal(root.find(n=>n.className==='study-word').lang,'es-MX');
+    assert.equal(root.find(n=>n.className==='study-word').lang,'es-ES');
     root.find(n=>n['aria-label']==='Hear word ñandú').click();
-    assert.deepEqual(spoken.at(-1),['ñ','word','es-MX',.8]);
+    assert.deepEqual(spoken.at(-1),['ñ','word','es-ES',.8]);
     assert(storageManager.getProgress('es').lettersEncountered.includes('ñ'));
     assert.deepEqual(storageManager.getProgress('en'), originalEnglish);
     r.navigateTo('match-picture');
     choose('letter','a').click();choose('picture','a').click();
     assert(storageManager.getProgress('es').lettersPracticed.includes('a'));
-    assert.deepEqual(spoken.at(-1),['a','word','es-MX',.8]);
+    assert.deepEqual(spoken.at(-1),['a','word','es-ES',.8]);
     for(const code of ['fr','de','en']) {
       r.navigateTo('settings');
       root.querySelector('#language-select').value=code;
@@ -601,15 +601,16 @@ test('every language has unique real picture assets and every matching difficult
 test('new-language pronunciation uses its own bank and never English recordings as a fallback', async () => {
   const {Pronunciation,availableLanguageVoices}=await import('../abc/js/speech.js');
   const spanish=JSON.parse(await readFile(new URL('../abc/languages/es.json',import.meta.url),'utf8')).alphabet;
-  const recordings={es:{ald:Object.fromEntries(spanish.map(letter=>[letter.id,{letter:'es-letter-'+letter.id,word:'es-word-'+letter.id}]))}};
-  assert.deepEqual(availableLanguageVoices('es-MX',spanish,recordings).map(v=>v.id),['ald']);
+  const recordings={es:{carlfm:Object.fromEntries(spanish.map(letter=>[letter.id,{letter:'es-letter-'+letter.id,word:'es-word-'+letter.id}]))}};
+  assert.deepEqual(availableLanguageVoices('es-ES',spanish,recordings).map(v=>v.id),['carlfm']);
   assert.deepEqual(availableLanguageVoices('fr-FR',spanish,recordings).map(v=>v.id),['device']);
+  assert.deepEqual(availableLanguageVoices('es-ES',spanish,{es:{ald:recordings.es.carlfm}}).map(v=>v.id),['device']);
   const played=[];
   class Audio {constructor(src){played.push(src);} play(){return Promise.resolve();} pause(){}}
   const speech=new Pronunciation({Audio,synth:null,Utterance:null,multilingualRecordings:recordings});
   const prefs={speechEnabled:true,speechRate:.8,voice:'norman'};
   const enye=spanish.find(letter=>letter.id==='ñ');
-  assert(speech.play(enye,'word','es-MX',prefs));
+  assert(speech.play(enye,'word','es-ES',prefs));
   assert.equal(played[0],'data:audio/mpeg;base64,es-word-ñ');
   assert.equal(speech.play(spanish[0],'word','fr-FR',prefs),false);
   assert.equal(played.length,1);

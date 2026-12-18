@@ -52,8 +52,8 @@ bash tools/setup_multilingual_voices.sh
 ```
 
 This reuses the existing Piper environment and cached models. It downloads
-Ald (Mexican Spanish), SIWIS (French), and Thorsten (German), all medium
-quality. It generates 158 clips: 54 Spanish, 52 French, 52 German. The
+CarlFM (Spanish, Spain; x_low quality), SIWIS (French, medium), and
+Thorsten (German, medium). It generates 158 clips: 54 Spanish, 52 French, 52 German. The
 English clips and English voice preference are not modified. Actual speech
 quality requires owner listening tests. Refresh the game twice and choose a
 language; Settings will show its bundled voice once generated. Share
@@ -64,7 +64,9 @@ Use `--language es` (or `fr`/`de`) to generate a single language, and
 individual corrections. To update Spanish to speak bare letter names without
 "Letra", use `bash tools/setup_multilingual_voices.sh --language es --letters-only`
 after creating the full bank. This preserves all word clips and other languages.
-For Spanish language selection the accent is Mexican;
+Spanish uses the Spain accent. To replace an older Ald recording bank, run
+`bash tools/setup_multilingual_voices.sh --language es` to generate all 54
+Spanish clips with CarlFM; French, German and English clips are unchanged.
 French is France French and German is Germany German.
 
 ## Test checklist

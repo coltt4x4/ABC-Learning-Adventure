@@ -12,7 +12,7 @@ from generate_piper_voices import generation_version, make_clip
 
 ROOT = Path(__file__).resolve().parents[1]
 VOICES = {
-    "es": ("ald", "es_MX-ald-medium"),
+    "es": ("carlfm", "es_ES-carlfm-x_low"),
     "fr": ("siwis", "fr_FR-siwis-medium"),
     "de": ("thorsten", "de_DE-thorsten-medium"),
 }

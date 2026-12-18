@@ -2,7 +2,7 @@ import {ENGLISH_AUDIO} from './en-pronunciation.js';
 import {PIPER_AUDIO} from './piper-recordings.js';
 import {MULTILINGUAL_AUDIO} from './multilingual-recordings.js';
 const LANGUAGE_VOICES = {
-  es: {id:'ald',label:'Ald (Mexican Spanish)'},
+  es: {id:'carlfm',label:'CarlFM (Spanish, Spain)'},
   fr: {id:'siwis',label:'SIWIS (French)'},
   de: {id:'thorsten',label:'Thorsten (German)'}
 };
