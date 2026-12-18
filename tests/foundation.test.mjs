@@ -187,10 +187,10 @@ test('service worker precaches real files and isolates cache deletion and reques
   assert.equal(await request('https://unrelated.test/abc/index.html'),undefined);
 });
 
-test('HTML and manifest dependencies exist and are local',async()=>{
+test('HTML and manifest assets are local with an explicit site navigation link',async()=>{
   const html=await readFile(new URL('../abc/index.html',import.meta.url),'utf8');
   for (const match of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
-    if(match[1].startsWith('#')) continue;
+    if(match[1].startsWith('#') || match[0]==='href="https://leo-interactive.coltt4x4.workers.dev/#games"') continue;
     assert(match[1].startsWith('./'));
     await stat(new URL('../abc/'+match[1],import.meta.url));
   }
@@ -566,7 +566,7 @@ test('bundled neural bank contains all 156 clips and matches the offline cache v
   const extra=await readFile(new URL('../abc/js/multilingual-recordings.js',import.meta.url));
   const suffix=createHash('sha256').update(source).update(extra).digest('hex').slice(0,12);
   const worker=await readFile(new URL('../abc/sw.js',import.meta.url),'utf8');
-  assert(worker.includes("const CACHE = PREFIX + 'v0.1.8-"+suffix+"';"));
+  assert(worker.includes("const CACHE = PREFIX + 'v0.1.9-"+suffix+"';"));
 });
 
 test('every language has unique real picture assets and every matching difficulty reaches its entire alphabet', async () => {
@@ -640,4 +640,10 @@ test('review build contains complete distinct bundled audio for all additional l
     assert.equal(distinct.size,alphabet.length);
   }
   assert.equal(total,158);
+});
+
+test('site-wide All Games link is present outside the hash-routed game container', async () => {
+  const html=await readFile(new URL('../abc/index.html',import.meta.url),'utf8');
+  const header=html.match(/<header class="app-header">([\s\S]*?)<\/header>/)[1];
+  assert.match(header,/href="https:\/\/leo-interactive\.coltt4x4\.workers\.dev\/#games">← All Games<\/a>/);
 });

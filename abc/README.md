@@ -1,4 +1,4 @@
-# ABC Learning Adventure — Two-level test build (0.1.8)
+# ABC Learning Adventure — Two-level test build (0.1.9)
 
 Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels, four selectable learning languages and device-local achievements.
 
@@ -69,6 +69,7 @@ French is France French and German is Germany German.
 
 ## Test checklist
 
+- The header’s All Games link returns to the Leo Interactive game selection.
 - Main menu shows Level 1 flashcards and Level 2 matching; both are available so learners can study or practice at their own pace.
 - Level 1 shows 26 uppercase/lowercase pairs, recognizable original pictures, and example words. Check the large A–Z study card, Previous/Next and the selectable picture gallery. Tap Hear letter and Hear word separately on each card; navigating to another card cancels ongoing pronunciation.
 - Level 2 shows shuffled pictures alongside letters. Select a letter, then its picture (or the reverse). Incorrect pairs give a gentle retry; correct pairs show a check mark, are locked and pronounce the matched word if speech is enabled. Complete all pairs and select Next round until all 26 letters are matched. Play again starts a new game.

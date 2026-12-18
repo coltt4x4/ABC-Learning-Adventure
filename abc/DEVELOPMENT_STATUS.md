@@ -1,11 +1,12 @@
 # ABC Learning Adventure — Foundation review
 
-Version 0.1.8 — language-review preview; pronunciation review is pending.
+Version 0.1.9 — language-review preview; pronunciation review is pending.
 
 ## Implemented
 
 - Valid browser ES module imports with asynchronous startup and visible error recovery.
 - Four validated language packs: English (26), Spanish (27 including Ñ), French (26), German (26). English navigation with language-specific vocabulary, flashcards, matching and progress. Twenty additional multilingual picture assets plus an original Yo-yo image for English Y, all 256-color WebP.
+- Persistent All Games link in the header returns to Leo Interactive’s game selection.
 - Hash navigation supporting direct routes, Back/Forward and known-route fallback.
 - Accessible settings controls with local persistence; high contrast and reduced motion apply.
 - Versioned namespace-scoped progress, migration, malformed save recovery, safe import/export and reset.
