@@ -1,5 +1,22 @@
 import {ENGLISH_AUDIO} from './en-pronunciation.js';
 import {PIPER_AUDIO} from './piper-recordings.js';
+import {MULTILINGUAL_AUDIO} from './multilingual-recordings.js';
+const LANGUAGE_VOICES = {
+  es: {id:'ald',label:'Ald (Mexican Spanish)'},
+  fr: {id:'siwis',label:'SIWIS (French)'},
+  de: {id:'thorsten',label:'Thorsten (German)'}
+};
+const languageCode = locale => (locale || '').toLowerCase().replaceAll('_','-').split('-')[0];
+const completeBank = (bank, ids) => !!bank && ids.length > 0 && ids.every(id =>
+  ['letter','word'].every(kind => typeof bank[id]?.[kind] === 'string' && bank[id][kind].length > 0));
+
+export function availableLanguageVoices(locale, alphabet, recordings = MULTILINGUAL_AUDIO) {
+  const code = languageCode(locale);
+  if (code === 'en') return availableVoices();
+  const voice = LANGUAGE_VOICES[code];
+  if (voice && completeBank(recordings[code]?.[voice.id], alphabet.map(letter=>letter.id))) return [voice];
+  return [{id:'device',label:'On-device voice (if installed)'}];
+}
 
 const PIPER_VOICES = [
   {id:'ljspeech', label:'LJ Speech (female)'},
@@ -42,17 +59,19 @@ export class Pronunciation {
     synth = globalThis.speechSynthesis,
     Utterance = globalThis.SpeechSynthesisUtterance,
     Audio = globalThis.Audio,
-    recordings = PIPER_AUDIO
+    recordings = PIPER_AUDIO,
+    multilingualRecordings = MULTILINGUAL_AUDIO
   } = {}) {
     this.synth = synth;
     this.Utterance = Utterance;
     this.Audio = Audio;
     this.recordings = recordings;
+    this.multilingualRecordings = multilingualRecordings;
     this.generation = 0;
     this.activeAudio = null;
     this.activeUtterance = null;
     this.timer = null;
-    this.nativeFailed = false;
+    this.nativeFailed = new Set();
   }
   cancel() {
     this.generation++;
@@ -80,10 +99,15 @@ export class Pronunciation {
     const text = kind === 'letter' ? (letter.spokenName || letter.letterName) : letter.exampleWord;
     if (!text) return false;
     const rate = Math.max(.5, Math.min(1.2, Number(preferences.speechRate) || .8));
-    const voiceId = resolveVoiceId(preferences.voice, this.recordings);
-    const bank = voiceId === BASIC_VOICE.id ? ENGLISH_AUDIO : this.recordings[voiceId];
-    const clip = locale?.toLowerCase().replaceAll('_','-').split('-')[0] === 'en' &&
-      Object.hasOwn(bank, letter.id) && bank[letter.id][kind];
+    const code = languageCode(locale);
+    let bank;
+    if (code === 'en') {
+      const voiceId = resolveVoiceId(preferences.voice, this.recordings);
+      bank = voiceId === BASIC_VOICE.id ? ENGLISH_AUDIO : this.recordings[voiceId];
+    } else if (Object.hasOwn(LANGUAGE_VOICES,code)) {
+      bank = this.multilingualRecordings[code]?.[LANGUAGE_VOICES[code].id];
+    }
+    const clip = bank && Object.hasOwn(bank, letter.id) && bank[letter.id][kind];
     const playRecording = () => {
       if (!current()) return false;
       if (!clip || !this.Audio) {
@@ -114,13 +138,13 @@ export class Pronunciation {
     // Browser playback follows the browser's audio output. System speech engines
     // can have a different output route or report success without audible audio.
     if (clip && this.Audio) return playRecording();
-    const voice = this.nativeFailed ? null : localVoice(this.synth, locale);
+    const voice = this.nativeFailed.has(code) ? null : localVoice(this.synth, locale);
     if (voice && this.Utterance && typeof this.synth?.speak === 'function') {
       let failed = false;
       const fail = () => {
         if (!current() || failed) return;
         failed = true;
-        this.nativeFailed = true;
+        this.nativeFailed.add(code);
         clearTimeout(this.timer); this.timer = null;
         this.activeUtterance = null;
         try { this.synth.cancel(); } catch { /* fall back to the bundled clip */ }

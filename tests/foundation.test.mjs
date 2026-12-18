@@ -110,17 +110,25 @@ test('failed import write preserves current memory', () => {
   assert.equal(s.exportProgress(),current);
 });
 
-test('language manager loads actual 26-letter pack, falls back from unsupported language', async () => {
+test('language manager loads all four actual alphabet packs and falls back from unsupported language', async () => {
   const previousFetch=globalThis.fetch;
   globalThis.document={documentElement:{}};
   globalThis.fetch=async url=>({ok:true,json:async()=>JSON.parse(await readFile(fileURLToPath(url),'utf8'))});
   try {
     const l=await new LanguageManager().init('es');
-    assert.equal(l.getCurrentLanguage(),'en');
-    assert.deepEqual(l.getSupportedLanguages(),['en']);
+    assert.equal(l.getCurrentLanguage(),'es');
+    assert.deepEqual(l.getSupportedLanguages(),['en','es','fr','de']);
+    assert.equal(l.getAlphabet().map(x=>x.uppercase).join(''),'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ');
+    assert.equal(l.getAlphabet()[14].exampleWord,'ñandú');
+    assert.equal(l.getLocale(),'es-MX');
+    assert(l.setLanguage('fr'));
+    assert.equal(l.getAlphabet()[4].exampleWord,'éléphant');
+    assert(l.setLanguage('de'));
+    assert.equal(l.getAlphabet()[2].exampleWord,'Chamäleon');
+    assert(l.setLanguage('en'));
     assert.equal(l.getAlphabet().map(x=>x.uppercase).join(''),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
     assert.equal(l.getAlphabet()[25].exampleWord,'Zebra');
-    assert.equal(l.setLanguage('es'),false);
+    assert.equal(l.setLanguage('it'),false);
     await assert.rejects(l.loadLanguageData('../unknown'),/Unsupported/);
     assert.equal(document.documentElement.lang,'en');
   } finally { globalThis.fetch=previousFetch; }
@@ -161,7 +169,7 @@ test('service worker precaches real files and isolates cache deletion and reques
   let tasks=[];
   callbacks.install({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
-  assert.equal(cacheMap.size,43);
+  assert.equal(cacheMap.size,67);
   tasks=[];
   callbacks.activate({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
@@ -274,7 +282,7 @@ test('router renders actual alphabet, navigates without changing history during 
     const h=root.querySelector('#high-contrast-toggle');h.checked=true;h.change();
     assert.equal(storageManager.getPreferences().difficulty,3);
     assert(classes.has('high-contrast'));
-    assert.equal(root.querySelector('#language-select').children.length,1);
+    assert.equal(root.querySelector('#language-select').children.length,4);
     const voice=root.querySelector('#voice-select');
     assert(voice.children.length>=1);
     assert(voice.children.some(option=>option.value==='basic'));
@@ -289,6 +297,35 @@ test('router renders actual alphabet, navigates without changing history during 
     assert.equal(root.querySelector('#difficulty-select').value,'3');
     hash='#invalid';events.hashchange();
     assert.equal(hash,'#home');assert.equal(writes,before);
+    const originalEnglish=storageManager.getProgress('en');
+    r.navigateTo('settings');
+    root.querySelector('#language-select').value='es';
+    root.querySelector('#language-select').change();
+    assert.equal(storageManager.getPreferences().language,'es');
+    assert.equal(storageManager.getPreferences().voice,'basic');
+    assert.equal(root.querySelector('#voice-select').children.length,1);
+    r.navigateTo('learn');
+    assert.equal(root.queryAll(n=>n.className==='letter-card').length,27);
+    root.find(n=>n['aria-label']==='Ñ ñ, ñandú').click();
+    assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/rhea.webp');
+    assert.equal(root.find(n=>n.className==='study-word').lang,'es-MX');
+    root.find(n=>n['aria-label']==='Hear word ñandú').click();
+    assert.deepEqual(spoken.at(-1),['ñ','word','es-MX',.8]);
+    assert(storageManager.getProgress('es').lettersEncountered.includes('ñ'));
+    assert.deepEqual(storageManager.getProgress('en'), originalEnglish);
+    r.navigateTo('match-picture');
+    choose('letter','a').click();choose('picture','a').click();
+    assert(storageManager.getProgress('es').lettersPracticed.includes('a'));
+    assert.deepEqual(spoken.at(-1),['a','word','es-MX',.8]);
+    for(const code of ['fr','de','en']) {
+      r.navigateTo('settings');
+      root.querySelector('#language-select').value=code;
+      root.querySelector('#language-select').change();
+      r.navigateTo('learn');
+      assert.equal(root.queryAll(n=>n.className==='letter-card').length,26);
+    }
+    assert.equal(storageManager.getPreferences().voice,'basic');
+    assert.deepEqual(storageManager.getProgress('en'),originalEnglish);
   } finally {globalThis.fetch=previousFetch;}
 });
 
@@ -524,7 +561,55 @@ test('bundled neural bank contains all 156 clips and matches the offline cache v
   }
   assert.equal(count,156);
   const source=await readFile(new URL('../abc/js/piper-recordings.js',import.meta.url));
-  const suffix=createHash('sha256').update(source).digest('hex').slice(0,12);
+  const extra=await readFile(new URL('../abc/js/multilingual-recordings.js',import.meta.url));
+  const suffix=createHash('sha256').update(source).update(extra).digest('hex').slice(0,12);
   const worker=await readFile(new URL('../abc/sw.js',import.meta.url),'utf8');
-  assert(worker.includes("const CACHE = PREFIX + 'v0.1.6-"+suffix+"';"));
+  assert(worker.includes("const CACHE = PREFIX + 'v0.1.7-"+suffix+"';"));
+});
+
+test('every language has unique real picture assets and every matching difficulty reaches its entire alphabet', async () => {
+  const {MatchingGame}=await import('../abc/js/matching.js');
+  for(const code of ['en','es','fr','de']) {
+    const pack=JSON.parse(await readFile(new URL('../abc/languages/'+code+'.json',import.meta.url),'utf8'));
+    const alphabet=pack.alphabet;
+    assert.equal(alphabet.length,code==='es'?27:26);
+    assert.equal(new Set(alphabet.map(letter=>letter.illustrationId)).size,alphabet.length);
+    for(const letter of alphabet) {
+      const image=await stat(new URL('../abc/assets/illustrations/'+letter.illustrationId+'.webp',import.meta.url));
+      assert(image.size>1000);
+    }
+    for(const size of [3,4,5]) {
+      const g=new MatchingGame(alphabet,size,()=>.45);
+      const ids=[];
+      do {
+        assert(g.letters.length>=2);
+        for(const letter of g.letters) {
+          ids.push(letter.id);
+          assert.equal(g.choose('picture',letter.id).kind,'selected');
+          assert.equal(g.choose('letter',letter.id).kind,'correct');
+        }
+      } while(g.nextRound());
+      assert(g.complete);
+      assert.equal(g.totalMatched,alphabet.length);
+      assert.deepEqual(ids,alphabet.map(letter=>letter.id));
+    }
+  }
+});
+
+test('new-language pronunciation uses its own bank and never English recordings as a fallback', async () => {
+  const {Pronunciation,availableLanguageVoices}=await import('../abc/js/speech.js');
+  const spanish=JSON.parse(await readFile(new URL('../abc/languages/es.json',import.meta.url),'utf8')).alphabet;
+  const recordings={es:{ald:Object.fromEntries(spanish.map(letter=>[letter.id,{letter:'es-letter-'+letter.id,word:'es-word-'+letter.id}]))}};
+  assert.deepEqual(availableLanguageVoices('es-MX',spanish,recordings).map(v=>v.id),['ald']);
+  assert.deepEqual(availableLanguageVoices('fr-FR',spanish,recordings).map(v=>v.id),['device']);
+  const played=[];
+  class Audio {constructor(src){played.push(src);} play(){return Promise.resolve();} pause(){}}
+  const speech=new Pronunciation({Audio,synth:null,Utterance:null,multilingualRecordings:recordings});
+  const prefs={speechEnabled:true,speechRate:.8,voice:'norman'};
+  const enye=spanish.find(letter=>letter.id==='ñ');
+  assert(speech.play(enye,'word','es-MX',prefs));
+  assert.equal(played[0],'data:audio/mpeg;base64,es-word-ñ');
+  assert.equal(speech.play(spanish[0],'word','fr-FR',prefs),false);
+  assert.equal(played.length,1);
+  speech.cancel();
 });

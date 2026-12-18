@@ -1,7 +1,7 @@
 import {languageManager as language} from './language.js';
 import {storageManager as storage} from './storage.js';
 import {MatchingGame, recordFlashcard, recordMatch} from './matching.js';
-import {Pronunciation, availableVoices, resolveVoiceId} from './speech.js';
+import {Pronunciation, availableLanguageVoices, resolveVoiceId} from './speech.js';
 
 const MODES = [
   ['learn','learn','Learn the Alphabet'], ['find-letter','find','Find the Letter'],
@@ -23,7 +23,7 @@ function button(text, action, className = 'btn btn-outline') {
   return b;
 }
 function label(key, fallback) {
-  const value = language.getUIStrings()[key];
+  const value = language.getUIStrings('en')[key];
   return typeof value === 'string' ? value : fallback;
 }
 function picture(letter, className = 'vocabulary-picture') {
@@ -34,6 +34,11 @@ function picture(letter, className = 'vocabulary-picture') {
   img.height = 256;
   img.decoding = 'async';
   return img;
+}
+function learnerText(tag, text, className) {
+  const node = element(tag,text,className);
+  node.setAttribute('lang',language.getLocale());
+  return node;
 }
 function letterPair(letter) {
   return letter.uppercase && letter.lowercase ? letter.uppercase + ' ' + letter.lowercase : letter.letterName;
@@ -101,7 +106,7 @@ export class Router {
     if (sample) {
       const preview = button('', () => this.navigateTo('learn'), 'hero-example');
       preview.setAttribute('aria-label', 'Explore ' + letterPair(sample) + ': ' + sample.exampleWord);
-      preview.append(element('strong', letterPair(sample), 'hero-letters'), picture(sample, 'hero-picture'), element('span', sample.exampleWord, 'hero-word'));
+      preview.append(learnerText('strong', letterPair(sample), 'hero-letters'), picture(sample, 'hero-picture'), learnerText('span', sample.exampleWord, 'hero-word'));
       hero.append(intro, preview);
     } else hero.append(intro);
     const matchLevel = element('div', undefined, 'home-hero match-level');
@@ -134,6 +139,7 @@ export class Router {
   loadLearn() {
     const card = this.panel('Level 1 · Flashcards');
     card.className = 'card learn-card';
+    card.append(element('p', language.getLanguageName(language.getCurrentLanguage()), 'muted'));
     const alphabet = language.getAlphabet();
     if (!alphabet.length) {
       card.append(element('p','No alphabet available.'));
@@ -169,7 +175,7 @@ export class Router {
       choice.setAttribute('aria-label', letterPair(letter) + ', ' + letter.exampleWord);
       const img = picture(letter);
       img.loading = 'lazy';
-      choice.append(element('strong', letterPair(letter), 'letter-pair'), img, element('span', letter.exampleWord, 'vocabulary-word'));
+      choice.append(learnerText('strong', letterPair(letter), 'letter-pair'), img, learnerText('span', letter.exampleWord, 'vocabulary-word'));
       item.append(choice);
       letters.append(item);
       choices.push(choice);
@@ -185,7 +191,7 @@ export class Router {
       const count = alphabet.filter(item => p.lettersEncountered.includes(item.id)).length;
       explored.textContent = count === alphabet.length ? 'All ' + alphabet.length + ' flashcards explored! Try Level 2.' : count + ' of ' + alphabet.length + ' flashcards explored';
       const word = element('div', undefined, 'study-letter');
-      word.append(element('strong', letterPair(letter), 'study-pair'), element('span', letter.exampleWord, 'study-word'));
+      word.append(learnerText('strong', letterPair(letter), 'study-pair'), learnerText('span', letter.exampleWord, 'study-word'));
       hearLetter.setAttribute('aria-label', 'Hear letter ' + letter.letterName);
       hearWord.setAttribute('aria-label', 'Hear word ' + letter.exampleWord);
       const large = picture(letter, 'study-picture');
@@ -213,6 +219,7 @@ export class Router {
   loadMatch() {
     const card = this.panel('Level 2 · Match letters and pictures');
     card.className = 'card match-card';
+    card.append(element('p', language.getLanguageName(language.getCurrentLanguage()), 'muted'));
     const alphabet = language.getAlphabet();
     const languageCode = language.getCurrentLanguage();
     if (alphabet.length < 2) {
@@ -261,11 +268,11 @@ export class Router {
         choice.dataset.side = side;
         choice.setAttribute('aria-label', side === 'letter' ? 'Letter ' + letterPair(letter) : 'Picture ' + letter.exampleWord);
         choice.setAttribute('aria-pressed','false');
-        const face = side === 'letter' ? element('strong',letterPair(letter),'match-letter-face') : picture(letter,'match-image');
+        const face = side === 'letter' ? learnerText('strong',letterPair(letter),'match-letter-face') : picture(letter,'match-image');
         const mark = element('span', '✓', 'match-check');
         mark.setAttribute('aria-hidden','true');
         mark.hidden = true;
-        const word = element('span',letter.exampleWord,'matched-word');
+        const word = learnerText('span',letter.exampleWord,'matched-word');
         word.hidden = true;
         choice.append(face, mark, word);
         list.append(choice);
@@ -362,7 +369,8 @@ export class Router {
     const select = element('select');
     select.id = 'language-select';
     for (const key of language.getSupportedLanguages()) {
-      const option = element('option', language.getLanguageName(key));
+      const option = element('option', language.getLanguageDisplayName(key));
+      option.setAttribute('lang', language.getLocale(key));
       option.value = key;
       select.append(option);
     }
@@ -392,7 +400,7 @@ export class Router {
     const card = this.panel('Select Language');
     const select = this.languageSelect();
     this.field(card, 'Available language', select);
-    card.append(element('p', 'English is the first available language. More languages will be added after testing.'));
+    card.append(element('p', 'Choose a learning language. Menus remain in English; letters, words, pronunciation and achievements follow your selection.'));
     const status = this.status(card);
     select.addEventListener('change', () => {
       if (language.setLanguage(select.value)) this.save({language: select.value}, status);
@@ -432,13 +440,15 @@ export class Router {
     this.field(card, 'Speech rate (0.5–1.2)', rate);
     const voiceSelect = element('select');
     voiceSelect.id = 'voice-select';
-    const voices = availableVoices();
+    const isEnglish = language.getCurrentLanguage() === 'en';
+    const voices = availableLanguageVoices(language.getLocale(), language.getAlphabet());
     for (const {id,label} of voices) {
       const option = element('option', label);
       option.value = id;
       voiceSelect.append(option);
     }
-    voiceSelect.value = resolveVoiceId(p.voice);
+    voiceSelect.value = isEnglish ? resolveVoiceId(p.voice) : voices[0].id;
+    voiceSelect.disabled = voices.length === 1;
     this.field(card, 'Pronunciation voice', voiceSelect);
     const previewStatus = element('p', '', 'pronunciation-status');
     previewStatus.setAttribute('aria-live','polite');
@@ -450,11 +460,14 @@ export class Router {
     card.append(preview, previewStatus);
     const status = this.status(card);
     voiceSelect.addEventListener('change', () => {
-      this.save({voice:voiceSelect.value}, status);
+      if (isEnglish) this.save({voice:voiceSelect.value}, status);
       previewStatus.textContent = '';
     });
     select.addEventListener('change', () => {
-      if (language.setLanguage(select.value)) this.save({language: select.value}, status);
+      if (language.setLanguage(select.value)) {
+        this.save({language: select.value}, status);
+        this.renderLocation(true);
+      }
     });
     difficulty.addEventListener('change', () => this.save({difficulty: Number(difficulty.value)}, status));
     for (const [input,key] of toggles) input.addEventListener('change', () => this.save({[key]:input.checked}, status));

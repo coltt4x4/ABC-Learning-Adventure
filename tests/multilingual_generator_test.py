@@ -1,0 +1,42 @@
+"""Tests run without Piper, model files, or network access."""
+import json
+from pathlib import Path
+import sys
+import unittest
+from unittest.mock import patch
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"tools"))
+import generate_multilingual_voices as generator
+
+
+class MultilingualGeneratorTests(unittest.TestCase):
+    def test_every_language_has_complete_synthesis_inputs(self):
+        for code,count in {"es":27,"fr":26,"de":26}.items():
+            letters=json.loads((ROOT/"abc/languages"/(code+".json")).read_text())["alphabet"]
+            with patch.object(generator,"make_clip",side_effect=lambda phrase,*args: phrase) as make:
+                bank=generator.generate_bank(letters,Path("mock.wav"),lambda *_:None)
+            self.assertEqual(len(bank),count)
+            self.assertEqual(make.call_count,count*2)
+            self.assertEqual(bank[letters[0]["id"]]["word"],letters[0]["exampleWord"])
+            if code=="es":
+                self.assertEqual(bank["ñ"],{"letter":"Letra eñe","word":"ñandú"})
+
+    def test_repair_preserves_other_recordings(self):
+        letters=json.loads((ROOT/"abc/languages/es.json").read_text())["alphabet"]
+        bank={letter["id"]:{"letter":"old-letter","word":"old-word"} for letter in letters}
+        with patch.object(generator,"make_clip",side_effect=lambda phrase,*args:phrase):
+            generator.repair_bank(bank,letters,[("word","ñ")],Path("mock.wav"),lambda *_:None)
+        self.assertEqual(bank["ñ"],{"letter":"old-letter","word":"ñandú"})
+        self.assertEqual(bank["a"],{"letter":"old-letter","word":"old-word"})
+        with self.assertRaises(RuntimeError):
+            generator.repair_bank({},letters,[("word","ñ")],Path("mock.wav"),lambda *_:None)
+
+    def test_change_either_recording_bank_updates_cache(self):
+        sw="const CACHE = PREFIX + 'v0.1.7';"
+        base=generator.generation_version(sw,"en","abc")
+        self.assertNotEqual(base,generator.generation_version(sw,"changed","abc"))
+        self.assertNotEqual(base,generator.generation_version(sw,"en","changed"))
+
+if __name__=="__main__":
+    unittest.main()

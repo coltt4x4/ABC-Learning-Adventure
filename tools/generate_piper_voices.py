@@ -17,9 +17,9 @@ VOICE_IDS = ("ljspeech", "kristin", "norman")
 NAMES = ("LJ Speech", "Kristin", "Norman")
 
 
-def generation_version(worker, contents):
+def generation_version(worker, contents, companion=""):
     """Change the offline cache version only when the generated bank changes."""
-    digest = hashlib.sha256(contents.encode()).hexdigest()[:12]
+    digest = hashlib.sha256((contents+companion).encode()).hexdigest()[:12]
     updated, count = re.subn(
         r"const CACHE = PREFIX \+ '(v\d+\.\d+\.\d+)(?:-[a-f0-9]+)?';",
         lambda match: f"const CACHE = PREFIX + '{match[1]}-{digest}';",
@@ -153,7 +153,8 @@ def generate(models_dir, repair_letters=None, repair_words=None):
         "export const PIPER_AUDIO = " + json.dumps(bank, separators=(",", ":")) + ";\n"
     )
     sw = ROOT / "abc/sw.js"
-    updated = generation_version(sw.read_text(), contents)
+    companion = ROOT / "abc/js/multilingual-recordings.js"
+    updated = generation_version(sw.read_text(), contents, companion.read_text() if companion.is_file() else "")
     # Publish only after every clip succeeds. Write each replacement atomically.
     for dest, text in ((output, contents), (sw, updated)):
         temp = dest.with_suffix(dest.suffix + ".tmp")

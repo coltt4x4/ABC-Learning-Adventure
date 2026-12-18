@@ -1,6 +1,6 @@
-# ABC Learning Adventure — Two-level test build (0.1.6)
+# ABC Learning Adventure — Two-level test build (0.1.7)
 
-Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels and device-local achievements.
+Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels, four selectable learning languages and device-local achievements.
 
 ## Try it on your NUC
 
@@ -40,13 +40,37 @@ remembered on the device. Test the letters and words, then commit the generated
 Do not commit the virtual environment or model files.
 See [voice credits](VOICE_CREDITS.md) for provenance.
 
+## Generate the three additional voices (owner/developer only)
+
+This build includes complete visual activities for Spanish, French and German;
+English recordings are already bundled. The new languages use a matching local
+device voice if available until the prepared recording bank is generated. On
+the NUC run:
+
+```bash
+bash tools/setup_multilingual_voices.sh
+```
+
+This reuses the existing Piper environment and cached models. It downloads
+Ald (Mexican Spanish), SIWIS (French), and Thorsten (German), all medium
+quality. It generates 158 clips: 54 Spanish, 52 French, 52 German. The
+English clips and English voice preference are not modified. Actual speech
+quality requires owner listening tests. Refresh the game twice and choose a
+language; Settings will show its bundled voice once generated. Share
+`abc/js/multilingual-recordings.js` and `abc/sw.js` after QA for inclusion
+in the repository. Players will not require Piper once the recordings are bundled.
+Use `--language es` (or `fr`/`de`) to generate a single language, and
+`--language es --repair-letter ñ` or `--language es --repair-word ñ` for
+individual corrections. For Spanish language selection the accent is Mexican;
+French is France French and German is Germany German.
+
 ## Test checklist
 
 - Main menu shows Level 1 flashcards and Level 2 matching; both are available so learners can study or practice at their own pace.
 - Level 1 shows 26 uppercase/lowercase pairs, recognizable original pictures, and example words. Check the large A–Z study card, Previous/Next and the selectable picture gallery. Tap Hear letter and Hear word separately on each card; navigating to another card cancels ongoing pronunciation.
 - Level 2 shows shuffled pictures alongside letters. Select a letter, then its picture (or the reverse). Incorrect pairs give a gentle retry; correct pairs show a check mark, are locked and pronounce the matched word if speech is enabled. Complete all pairs and select Next round until all 26 letters are matched. Play again starts a new game.
 - My Achievements shows Flashcard Explorer after exploring all 26 flashcards and Matching Champion after matching each of the 26 letters at least once. Flashcard exploration is not counted as a correct answer. Unique-letter progress and correct-answer counts are saved per language. Individual in-progress rounds restart when leaving or reloading the activity; accumulated learning progress remains.
-- Language offers English only, with additional language packs planned.
+- Select English, Spanish, French or German. Spanish includes all 27 letters (Ñ); French and German cover the basic 26-letter alphabet. French accents are included in words, while extra German umlaut/Eszett lessons are planned. Menus remain in English. Check language-specific example words, illustrations, voice availability and independent progress.
 - Change difficulty, speech/sounds/music, high contrast, reduced motion and speech
   rate; reload; confirm the preferences are retained. The two accessibility
   modes apply now; difficulty sets 3, 4 or 5 pairs per round (the final round may be smaller). Speech and speech rate apply to pronunciation now. Music and sound-effects preferences are saved for future activities.
@@ -60,7 +84,7 @@ See [voice credits](VOICE_CREDITS.md) for provenance.
 
 ## Development
 
-All 26 original illustrations are local 256-color WebP assets (about 719 KiB total).
+All 46 illustrations are original local 256-color WebP assets. The language packs share appropriate objects across languages.
 English pronunciation plays bundled US English MP3 clips through the browser media output, avoiding system speech engines that may use a different audio output device. The basic voice has 52 clips (about 212 KiB including encoding); three bundled neural banks contain 156 clips (about 1.15 MiB including encoding) and can be regenerated locally using the instructions above. The clips are available without a network connection. Speech playback and voice quality depend on the device/browser; the basic voice was generated with FFmpeg/Flite and the three natural voice banks with Piper on the owner’s NUC. No application dependencies, remote services, online accounts, telemetry or
 player database. Source files use relative paths; the offline cache is scoped
 to the game directory. Save key: `leo-interactive.abc.save`. Progress is
