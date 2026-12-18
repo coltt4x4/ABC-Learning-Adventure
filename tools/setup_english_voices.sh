@@ -20,4 +20,4 @@ if ! "$PY" -c 'import importlib.util as u; assert u.find_spec("piper_tts") or u.
 fi
 export OMP_NUM_THREADS=2
 export OPENBLAS_NUM_THREADS=2
-"$PY" "$ROOT/tools/generate_piper_voices.py" --models-dir "$CACHE/models"
+"$PY" "$ROOT/tools/generate_piper_voices.py" --models-dir "$CACHE/models" "$@"

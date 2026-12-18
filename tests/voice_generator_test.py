@@ -3,6 +3,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import importlib.util
 import json
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -22,8 +23,20 @@ class VoiceGeneratorTests(unittest.TestCase):
             clips = generator.make_bank(letters, Path("mock.wav"), synthesize)
         self.assertEqual(list(clips), list("abcdefghijklmnopqrstuvwxyz"))
         self.assertEqual(run.call_count, 52)
-        self.assertEqual(calls[:2], ["ay", "Apple"])
+        self.assertEqual(calls[:2], ["[[ ˈeɪ ]]", "Apple"])
         self.assertEqual(calls[-2:], ["zee", "Zebra"])
+
+    def test_repair_requires_complete_existing_bank(self):
+        letters = json.loads((ROOT / "abc/languages/en.json").read_text())["alphabet"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "bank.js"
+            path.write_text("export const PIPER_AUDIO = {};")
+            with self.assertRaises(RuntimeError):
+                generator.load_existing_bank(path, letters)
+            bank = {voice:{letter["id"]:{"letter":"clipA","word":"clipB"} for letter in letters}
+                    for voice in generator.VOICE_IDS}
+            path.write_text("export const PIPER_AUDIO = " + json.dumps(bank) + ";")
+            self.assertEqual(generator.load_existing_bank(path, letters), bank)
 
     def test_empty_clip_rejected(self):
         with patch.object(generator.subprocess, "run", return_value=SimpleNamespace(stdout=b"")):

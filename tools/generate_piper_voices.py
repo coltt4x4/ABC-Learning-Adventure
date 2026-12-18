@@ -30,29 +30,56 @@ def generation_version(worker, contents):
     return updated
 
 
+def letter_input(letter):
+    # Piper supports raw IPA between double brackets. The English letter name
+    # A is /eɪ/ (the vowel in "day"), not /aɪ/ (the letter I).
+    if letter["id"] == "a":
+        return "[[ ˈeɪ ]]"
+    return letter["spokenName"]
+
+
+def make_clip(phrase, wav_path, synthesize):
+    synthesize(phrase, wav_path)
+    result = subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-i", str(wav_path),
+         "-af", "apad=pad_dur=0.12", "-ar", "22050", "-ac", "1",
+         "-c:a", "libmp3lame", "-b:a", "32k", "-f", "mp3", "pipe:1"],
+        capture_output=True, check=True,
+    )
+    if len(result.stdout) < 500:
+        raise RuntimeError(f"Empty audio: {phrase}")
+    return base64.b64encode(result.stdout).decode("ascii")
+
+
 def make_bank(letters, wav_path, synthesize):
     """Synthesize exactly 52 independently playable clips with the loaded voice."""
     clips = {}
     for letter in letters:
         sounds = {}
-        for kind, phrase in (("letter", letter["spokenName"]), ("word", letter["exampleWord"])):
-            synthesize(phrase, wav_path)
-            result = subprocess.run(
-                ["ffmpeg", "-nostdin", "-v", "error", "-i", str(wav_path),
-                 "-af", "apad=pad_dur=0.12", "-ar", "22050", "-ac", "1",
-                 "-c:a", "libmp3lame", "-b:a", "32k", "-f", "mp3", "pipe:1"],
-                capture_output=True, check=True,
-            )
-            if len(result.stdout) < 500:
-                raise RuntimeError(f"Empty audio: {letter['id']} {kind}")
-            sounds[kind] = base64.b64encode(result.stdout).decode("ascii")
+        for kind, phrase in (("letter", letter_input(letter)), ("word", letter["exampleWord"])):
+            sounds[kind] = make_clip(phrase, wav_path, synthesize)
         clips[letter["id"]] = sounds
     if len(clips) != 26:
         raise RuntimeError("Expected all 26 letters")
     return clips
 
 
-def generate(models_dir):
+def load_existing_bank(output, letters):
+    """Allow a single-letter repair only when a complete generated bank exists."""
+    try:
+        source = output.read_text(encoding="utf-8")
+        bank = json.loads(source.split("export const PIPER_AUDIO = ", 1)[1].strip().removesuffix(";"))
+        if not all(
+            isinstance(bank[voice][letter["id"]][kind], str) and bank[voice][letter["id"]][kind]
+            for voice in VOICE_IDS for letter in letters for kind in ("letter", "word")
+        ):
+            raise ValueError("Incomplete recording bank")
+    except (OSError, IndexError, KeyError, ValueError, TypeError) as exc:
+        raise RuntimeError("Generate the full bank first: bash tools/setup_english_voices.sh") from exc
+    return bank
+
+
+def generate(models_dir, repair_letter=None):
     # Limit only this short-lived generator's CPU affinity on Linux. No change
     # to system power profiles, fan control, Colibri or other applications.
     if hasattr(os, "sched_getaffinity"):
@@ -73,7 +100,9 @@ def generate(models_dir):
     if [letter["uppercase"] for letter in letters] != list("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):
         raise RuntimeError("English pack does not contain A–Z in order")
     models_dir.mkdir(parents=True, exist_ok=True)
-    bank = {}
+    output = ROOT / "abc/js/piper-recordings.js"
+    bank = load_existing_bank(output, letters) if repair_letter else {}
+    selected = next((letter for letter in letters if letter["id"] == repair_letter), None)
     for identifier, label in zip(VOICE_IDS, NAMES, strict=True):
         key = "en_US-" + identifier + "-medium"
         model = models_dir / (key + ".onnx")
@@ -90,15 +119,17 @@ def generate(models_dir):
                 with wave.open(str(destination), "wb") as wav:
                     voice.synthesize_wav(phrase + ".", wav)
 
-            bank[identifier] = make_bank(letters, wav_path, synthesize)
+            if selected:
+                bank[identifier][selected["id"]]["letter"] = make_clip(letter_input(selected), wav_path, synthesize)
+            else:
+                bank[identifier] = make_bank(letters, wav_path, synthesize)
         del voice
-        print(f"  {label}: 52 clips ready", flush=True)
+        print(f"  {label}: {selected['uppercase']} corrected" if selected else f"  {label}: 52 clips ready", flush=True)
 
     contents = (
         "// Generated locally by tools/generate_piper_voices.py. See abc/VOICE_CREDITS.md.\n"
         "export const PIPER_AUDIO = " + json.dumps(bank, separators=(",", ":")) + ";\n"
     )
-    output = ROOT / "abc/js/piper-recordings.js"
     sw = ROOT / "abc/sw.js"
     updated = generation_version(sw.read_text(), contents)
     # Publish only after every clip succeeds. Write each replacement atomically.
@@ -113,5 +144,7 @@ def generate(models_dir):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models-dir", type=Path, required=True)
+    parser.add_argument("--repair-letter", choices=list("abcdefghijklmnopqrstuvwxyz"),
+                        help="Regenerate just one letter-name clip in each voice; retain all other recordings")
     args = parser.parse_args()
-    generate(args.models_dir.resolve())
+    generate(args.models_dir.resolve(), args.repair_letter)
