@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ABC Learning Adventure - Free educational game for children">
+    <meta name="theme-color" content="#4CAF50">
+    <title>ABC Learning Adventure</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="assets/icons/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/accessibility.css">
+    <script src="js/app.js" type="module"></script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo-container">
+            <img src="assets/icons/leo-logo.svg" alt="Leo Interactive Logo" class="logo">
+            <h1 class="app-title">ABC Learning Adventure</h1>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <div id="app-container" class="app-container">
+            <!-- Main content will be loaded here by router -->
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <p>© 2023 Leo Interactive - Free Education for All</p>
+    </footer>
+
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Service Worker registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(error => {
+                        console.log('SW registration failed: ', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
