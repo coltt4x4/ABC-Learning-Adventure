@@ -14,4 +14,4 @@ python3 -m http.server 8081 --bind 127.0.0.1
 Open http://127.0.0.1:8081/abc/ in your browser. No online account or application
 dependencies are needed.
 
-Not released; flashcards and letter-picture matching are available, with English pronunciation available in both levels. Additional languages are planned.
+Not released; flashcards and letter-picture matching are available, with offline English pronunciation and three selectable natural voices available in both levels. No runtime speech model is required. Additional languages are planned.

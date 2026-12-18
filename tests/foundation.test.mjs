@@ -503,3 +503,28 @@ test('complete natural voice banks are selectable; incomplete banks fall back sa
   assert.deepEqual(output,['lj-word','k-word','n-letter',ENGLISH_AUDIO.a.word].map(clip=>'data:audio/mpeg;base64,'+clip));
   speech.cancel();
 });
+
+test('bundled neural bank contains all 156 clips and matches the offline cache version', async () => {
+  const {PIPER_AUDIO}=await import('../abc/js/piper-recordings.js');
+  const {availableVoices}=await import('../abc/js/speech.js');
+  const {createHash}=await import('node:crypto');
+  assert.deepEqual(availableVoices().map(v=>v.id),['ljspeech','kristin','norman','basic']);
+  let count=0;
+  for (const voice of ['ljspeech','kristin','norman']) {
+    assert.deepEqual(Object.keys(PIPER_AUDIO[voice]).sort(),Array.from('abcdefghijklmnopqrstuvwxyz'));
+    for(const letter of Object.values(PIPER_AUDIO[voice])) {
+      assert.deepEqual(Object.keys(letter).sort(),['letter','word']);
+      for(const clip of Object.values(letter)) {
+        const data=Buffer.from(clip,'base64');
+        assert(data.length>500);
+        assert(data.subarray(0,3).toString()==='ID3' || data[0]===0xff);
+        count++;
+      }
+    }
+  }
+  assert.equal(count,156);
+  const source=await readFile(new URL('../abc/js/piper-recordings.js',import.meta.url));
+  const suffix=createHash('sha256').update(source).digest('hex').slice(0,12);
+  const worker=await readFile(new URL('../abc/sw.js',import.meta.url),'utf8');
+  assert(worker.includes("const CACHE = PREFIX + 'v0.1.6-"+suffix+"';"));
+});

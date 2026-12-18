@@ -12,25 +12,26 @@ Version 0.1.6 — ready for owner testing; not released.
 - Responsive original green/cream visual palette, visible focus, keyboard skip link and touch targets.
 - Level 1: picture-based flashcards with 26 original illustrations, a selectable letter gallery and Previous/Next controls. Flashcard Explorer records all letters viewed, not mastery.
 - Level 2: match letters to pictures in either order across all 26 letters; shuffled picture order, 3–5 pairs per round, gentle retry feedback and replay. Matching Champion requires a correct match for each letter.
-- English pronunciation: separate Hear letter and Hear word controls on flashcards, spoken example words after a correct match, adjustable rate and speech on/off; bundled US English recordings played directly through browser media audio. Settings offers available voice banks, preview, and device-local voice preference. Generator provided for the three selected Piper voices; generated recordings are not yet present in this test commit.
+- English pronunciation: separate Hear letter and Hear word controls on flashcards, spoken example words after a correct match, adjustable rate and speech on/off; bundled US English recordings played directly through browser media audio. Settings offers available voice banks, preview, and device-local voice preference. Three complete Piper voice banks (LJ Speech, Kristin and Norman, 156 total clips) are bundled, with the basic voice retained as a fallback. The user reports that the previously identified pronunciation issues have been resolved.
 - Device-local learning progress and separate achievement criteria; no score for wrong guesses, no account, no timer.
 - Scoped service worker, versioned cache, manifest and original local icons.
 
 ## Verification
 
-- TESTED AND PASSED: 21 Node test groups using real source modules with storage,
-  DOM and service-worker doubles; asset paths, complete alphabet, all matching rounds, selection in either order, achievement persistence, pronunciation controls, local voice selection, and bundled audio playback priority, voice selection, old-save migration and voice preview wiring checked. All 52 MP3 clips decoded successfully with FFmpeg.
+- TESTED AND PASSED: 22 Node test groups using real source modules with storage,
+  DOM and service-worker doubles; asset paths, complete alphabet, all matching rounds, selection in either order, achievement persistence, pronunciation controls, local voice selection, and bundled audio playback priority, voice selection, old-save migration and voice preview wiring checked. All 52 basic MP3 clips and all 156 uploaded neural MP3 clips decoded successfully with FFmpeg; all 156 neural recordings contain non-silent audio. Cache suffix verified against the generated bank.
 - TESTED AND PASSED: JS syntax checks and JSON parse checks.
 - BLOCKED: real browser automation. Chromium executable was unavailable/broken
   in the development environment; the separate browser could not connect to
   the local preview. Browser test script supplied but not executed to completion.
-- NOT VERIFIED: actual audio playback and voice quality on the owner’s device, real desktop/mobile browser behavior, offline installation,
+- OWNER TESTED: browser playback via Bluetooth headset on the NUC; the owner reports previously identified pronunciation issues resolved.
+- NOT VERIFIED: independently listening to every neural clip, broader desktop/mobile browser behavior, offline installation,
   screen reader use and WCAG 2.2 AA compliance.
 
 ## Not started / pending
 
 - Additional educational activities beyond the two requested levels.
-- On-device Piper synthesis and actual listening tests for the three selected voice banks. The generator has been checked, but the model files and runtime are unavailable in this development environment.
+- Wider pronunciation listening QA across all recordings and device/browser combinations.
 - Music and sound effects.
 - Spanish and other languages; only English is currently supported.
 - Cross-tab save synchronization and real iPhone/Android testing.
