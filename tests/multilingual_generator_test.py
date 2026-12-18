@@ -20,7 +20,7 @@ class MultilingualGeneratorTests(unittest.TestCase):
             self.assertEqual(make.call_count,count*2)
             self.assertEqual(bank[letters[0]["id"]]["word"],letters[0]["exampleWord"])
             if code=="es":
-                self.assertEqual(bank["ñ"],{"letter":"Letra eñe","word":"ñandú"})
+                self.assertEqual(bank["ñ"],{"letter":"eñe","word":"ñandú"})
 
     def test_repair_preserves_other_recordings(self):
         letters=json.loads((ROOT/"abc/languages/es.json").read_text())["alphabet"]
@@ -31,6 +31,17 @@ class MultilingualGeneratorTests(unittest.TestCase):
         self.assertEqual(bank["a"],{"letter":"old-letter","word":"old-word"})
         with self.assertRaises(RuntimeError):
             generator.repair_bank({},letters,[("word","ñ")],Path("mock.wav"),lambda *_:None)
+
+    def test_spanish_letter_names_only_preserve_vocabulary(self):
+        letters=json.loads((ROOT/"abc/languages/es.json").read_text())["alphabet"]
+        expected="a|be|ce|de|e|efe|ge|hache|i|jota|ka|ele|eme|ene|eñe|o|pe|cu|erre|ese|te|u|uve|uve doble|equis|ye|zeta".split("|")
+        self.assertEqual([letter["spokenName"] for letter in letters], expected)
+        bank={letter["id"]:{"letter":"old-letter","word":"existing-"+letter["id"]} for letter in letters}
+        with patch.object(generator,"make_clip",side_effect=lambda phrase,*args:phrase) as make:
+            generator.repair_bank(bank,letters,[("letter",letter["id"]) for letter in letters],Path("mock.wav"),lambda *_:None)
+        self.assertEqual(make.call_count,27)
+        for letter,name in zip(letters,expected,strict=True):
+            self.assertEqual(bank[letter["id"]],{"letter":name,"word":"existing-"+letter["id"]})
 
     def test_change_either_recording_bank_updates_cache(self):
         sw="const CACHE = PREFIX + 'v0.1.7';"

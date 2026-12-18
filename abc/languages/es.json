@@ -12,7 +12,7 @@
       "uppercase": "A",
       "lowercase": "a",
       "letterName": "A",
-      "spokenName": "Letra a",
+      "spokenName": "a",
       "exampleWord": "avión",
       "illustrationId": "airplane"
     },
@@ -21,7 +21,7 @@
       "uppercase": "B",
       "lowercase": "b",
       "letterName": "B",
-      "spokenName": "Letra be",
+      "spokenName": "be",
       "exampleWord": "ballena",
       "illustrationId": "whale"
     },
@@ -30,7 +30,7 @@
       "uppercase": "C",
       "lowercase": "c",
       "letterName": "C",
-      "spokenName": "Letra ce",
+      "spokenName": "ce",
       "exampleWord": "casa",
       "illustrationId": "house"
     },
@@ -39,7 +39,7 @@
       "uppercase": "D",
       "lowercase": "d",
       "letterName": "D",
-      "spokenName": "Letra de",
+      "spokenName": "de",
       "exampleWord": "delfín",
       "illustrationId": "dolphin"
     },
@@ -48,7 +48,7 @@
       "uppercase": "E",
       "lowercase": "e",
       "letterName": "E",
-      "spokenName": "Letra e",
+      "spokenName": "e",
       "exampleWord": "elefante",
       "illustrationId": "elephant"
     },
@@ -57,7 +57,7 @@
       "uppercase": "F",
       "lowercase": "f",
       "letterName": "F",
-      "spokenName": "Letra efe",
+      "spokenName": "efe",
       "exampleWord": "flor",
       "illustrationId": "flower"
     },
@@ -66,7 +66,7 @@
       "uppercase": "G",
       "lowercase": "g",
       "letterName": "G",
-      "spokenName": "Letra ge",
+      "spokenName": "ge",
       "exampleWord": "gato",
       "illustrationId": "cat"
     },
@@ -75,7 +75,7 @@
       "uppercase": "H",
       "lowercase": "h",
       "letterName": "H",
-      "spokenName": "Letra hache",
+      "spokenName": "hache",
       "exampleWord": "helado",
       "illustrationId": "ice-cream"
     },
@@ -84,7 +84,7 @@
       "uppercase": "I",
       "lowercase": "i",
       "letterName": "I",
-      "spokenName": "Letra i",
+      "spokenName": "i",
       "exampleWord": "iguana",
       "illustrationId": "iguana"
     },
@@ -93,7 +93,7 @@
       "uppercase": "J",
       "lowercase": "j",
       "letterName": "J",
-      "spokenName": "Letra jota",
+      "spokenName": "jota",
       "exampleWord": "jirafa",
       "illustrationId": "giraffe"
     },
@@ -102,7 +102,7 @@
       "uppercase": "K",
       "lowercase": "k",
       "letterName": "K",
-      "spokenName": "Letra ka",
+      "spokenName": "ka",
       "exampleWord": "kiwi",
       "illustrationId": "kiwi"
     },
@@ -111,7 +111,7 @@
       "uppercase": "L",
       "lowercase": "l",
       "letterName": "L",
-      "spokenName": "Letra ele",
+      "spokenName": "ele",
       "exampleWord": "león",
       "illustrationId": "lion"
     },
@@ -120,7 +120,7 @@
       "uppercase": "M",
       "lowercase": "m",
       "letterName": "M",
-      "spokenName": "Letra eme",
+      "spokenName": "eme",
       "exampleWord": "manzana",
       "illustrationId": "apple"
     },
@@ -129,7 +129,7 @@
       "uppercase": "N",
       "lowercase": "n",
       "letterName": "N",
-      "spokenName": "Letra ene",
+      "spokenName": "ene",
       "exampleWord": "nido",
       "illustrationId": "nest"
     },
@@ -138,7 +138,7 @@
       "uppercase": "Ñ",
       "lowercase": "ñ",
       "letterName": "Ñ",
-      "spokenName": "Letra eñe",
+      "spokenName": "eñe",
       "exampleWord": "ñandú",
       "illustrationId": "rhea"
     },
@@ -147,7 +147,7 @@
       "uppercase": "O",
       "lowercase": "o",
       "letterName": "O",
-      "spokenName": "Letra o",
+      "spokenName": "o",
       "exampleWord": "oso",
       "illustrationId": "bear"
     },
@@ -156,7 +156,7 @@
       "uppercase": "P",
       "lowercase": "p",
       "letterName": "P",
-      "spokenName": "Letra pe",
+      "spokenName": "pe",
       "exampleWord": "panda",
       "illustrationId": "panda"
     },
@@ -165,7 +165,7 @@
       "uppercase": "Q",
       "lowercase": "q",
       "letterName": "Q",
-      "spokenName": "Letra cu",
+      "spokenName": "cu",
       "exampleWord": "queso",
       "illustrationId": "cheese"
     },
@@ -174,7 +174,7 @@
       "uppercase": "R",
       "lowercase": "r",
       "letterName": "R",
-      "spokenName": "Letra erre",
+      "spokenName": "erre",
       "exampleWord": "reina",
       "illustrationId": "queen"
     },
@@ -183,7 +183,7 @@
       "uppercase": "S",
       "lowercase": "s",
       "letterName": "S",
-      "spokenName": "Letra ese",
+      "spokenName": "ese",
       "exampleWord": "serpiente",
       "illustrationId": "snake"
     },
@@ -192,7 +192,7 @@
       "uppercase": "T",
       "lowercase": "t",
       "letterName": "T",
-      "spokenName": "Letra te",
+      "spokenName": "te",
       "exampleWord": "tigre",
       "illustrationId": "tiger"
     },
@@ -201,7 +201,7 @@
       "uppercase": "U",
       "lowercase": "u",
       "letterName": "U",
-      "spokenName": "Letra u",
+      "spokenName": "u",
       "exampleWord": "uvas",
       "illustrationId": "grapes"
     },
@@ -210,7 +210,7 @@
       "uppercase": "V",
       "lowercase": "v",
       "letterName": "V",
-      "spokenName": "Letra uve",
+      "spokenName": "uve",
       "exampleWord": "violín",
       "illustrationId": "violin"
     },
@@ -219,7 +219,7 @@
       "uppercase": "W",
       "lowercase": "w",
       "letterName": "W",
-      "spokenName": "Letra uve doble",
+      "spokenName": "uve doble",
       "exampleWord": "wombat",
       "illustrationId": "wombat"
     },
@@ -228,7 +228,7 @@
       "uppercase": "X",
       "lowercase": "x",
       "letterName": "X",
-      "spokenName": "Letra equis",
+      "spokenName": "equis",
       "exampleWord": "xilófono",
       "illustrationId": "xylophone"
     },
@@ -237,7 +237,7 @@
       "uppercase": "Y",
       "lowercase": "y",
       "letterName": "Y",
-      "spokenName": "Letra ye",
+      "spokenName": "ye",
       "exampleWord": "yak",
       "illustrationId": "yak"
     },
@@ -246,7 +246,7 @@
       "uppercase": "Z",
       "lowercase": "z",
       "letterName": "Z",
-      "spokenName": "Letra zeta",
+      "spokenName": "zeta",
       "exampleWord": "zapato",
       "illustrationId": "shoe"
     }

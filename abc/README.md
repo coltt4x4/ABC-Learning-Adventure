@@ -61,7 +61,10 @@ language; Settings will show its bundled voice once generated. Share
 in the repository. Players will not require Piper once the recordings are bundled.
 Use `--language es` (or `fr`/`de`) to generate a single language, and
 `--language es --repair-letter ñ` or `--language es --repair-word ñ` for
-individual corrections. For Spanish language selection the accent is Mexican;
+individual corrections. To update Spanish to speak bare letter names without
+"Letra", use `bash tools/setup_multilingual_voices.sh --language es --letters-only`
+after creating the full bank. This preserves all word clips and other languages.
+For Spanish language selection the accent is Mexican;
 French is France French and German is Germany German.
 
 ## Test checklist
