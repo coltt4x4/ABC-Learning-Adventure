@@ -45,6 +45,8 @@ def word_input(letter):
         return "jelly fish"
     if letter["exampleWord"].casefold() == "yo-yo":
         return "yo yo"
+    if letter["exampleWord"].casefold() == "violin":
+        return "vie uh lin"
     return letter["exampleWord"]
 
 

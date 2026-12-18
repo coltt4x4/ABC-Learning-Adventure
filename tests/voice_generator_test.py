@@ -25,6 +25,7 @@ class VoiceGeneratorTests(unittest.TestCase):
         self.assertEqual(run.call_count, 52)
         self.assertEqual(calls[:2], ["Letter A", "Apple"])
         self.assertEqual(calls[19], "jelly fish")
+        self.assertEqual(calls[43], "vie uh lin")
         self.assertEqual(calls[49], "yo yo")
         self.assertEqual(calls[-2:], ["[[ zˈiː ]]", "Zebra"])
 
