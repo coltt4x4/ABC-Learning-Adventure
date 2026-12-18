@@ -33,9 +33,9 @@ def generation_version(worker, contents):
 def letter_input(letter):
     # Piper supports raw IPA between double brackets. The English letter name
     # A is /eɪ/ (the vowel in "day"), not /aɪ/ (the letter I).
-    if letter["id"] == "a":
-        return "[[ ˈeɪ ]]"
-    return letter["spokenName"]
+    # Z must begin with the voiced /z/, rather than the unvoiced /s/ in C.
+    explicit = {"a": "[[ ˈeɪ ]]", "z": "[[ zˈiː ]]"}
+    return explicit.get(letter["id"], letter["spokenName"])
 
 
 def make_clip(phrase, wav_path, synthesize):
@@ -79,7 +79,7 @@ def load_existing_bank(output, letters):
     return bank
 
 
-def generate(models_dir, repair_letter=None):
+def generate(models_dir, repair_letters=None):
     # Limit only this short-lived generator's CPU affinity on Linux. No change
     # to system power profiles, fan control, Colibri or other applications.
     if hasattr(os, "sched_getaffinity"):
@@ -101,8 +101,8 @@ def generate(models_dir, repair_letter=None):
         raise RuntimeError("English pack does not contain A–Z in order")
     models_dir.mkdir(parents=True, exist_ok=True)
     output = ROOT / "abc/js/piper-recordings.js"
-    bank = load_existing_bank(output, letters) if repair_letter else {}
-    selected = next((letter for letter in letters if letter["id"] == repair_letter), None)
+    bank = load_existing_bank(output, letters) if repair_letters else {}
+    selected = [letter for letter in letters if letter["id"] in (repair_letters or [])]
     for identifier, label in zip(VOICE_IDS, NAMES, strict=True):
         key = "en_US-" + identifier + "-medium"
         model = models_dir / (key + ".onnx")
@@ -120,11 +120,13 @@ def generate(models_dir, repair_letter=None):
                     voice.synthesize_wav(phrase + ".", wav)
 
             if selected:
-                bank[identifier][selected["id"]]["letter"] = make_clip(letter_input(selected), wav_path, synthesize)
+                for letter in selected:
+                    bank[identifier][letter["id"]]["letter"] = make_clip(letter_input(letter), wav_path, synthesize)
             else:
                 bank[identifier] = make_bank(letters, wav_path, synthesize)
         del voice
-        print(f"  {label}: {selected['uppercase']} corrected" if selected else f"  {label}: 52 clips ready", flush=True)
+        corrected = ", ".join(letter["uppercase"] for letter in selected)
+        print(f"  {label}: {corrected} corrected" if selected else f"  {label}: 52 clips ready", flush=True)
 
     contents = (
         "// Generated locally by tools/generate_piper_voices.py. See abc/VOICE_CREDITS.md.\n"
@@ -144,7 +146,7 @@ def generate(models_dir, repair_letter=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models-dir", type=Path, required=True)
-    parser.add_argument("--repair-letter", choices=list("abcdefghijklmnopqrstuvwxyz"),
-                        help="Regenerate just one letter-name clip in each voice; retain all other recordings")
+    parser.add_argument("--repair-letter", action="append", choices=list("abcdefghijklmnopqrstuvwxyz"),
+                        help="Regenerate selected letter names only; repeat the flag for multiple letters")
     args = parser.parse_args()
     generate(args.models_dir.resolve(), args.repair_letter)

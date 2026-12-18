@@ -24,7 +24,7 @@ class VoiceGeneratorTests(unittest.TestCase):
         self.assertEqual(list(clips), list("abcdefghijklmnopqrstuvwxyz"))
         self.assertEqual(run.call_count, 52)
         self.assertEqual(calls[:2], ["[[ ˈeɪ ]]", "Apple"])
-        self.assertEqual(calls[-2:], ["zee", "Zebra"])
+        self.assertEqual(calls[-2:], ["[[ zˈiː ]]", "Zebra"])
 
     def test_repair_requires_complete_existing_bank(self):
         letters = json.loads((ROOT / "abc/languages/en.json").read_text())["alphabet"]
