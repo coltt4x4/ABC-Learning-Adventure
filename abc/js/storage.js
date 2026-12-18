@@ -1,10 +1,10 @@
 // Device-local, versioned storage. No network or other games' keys.
 export const SAVE_KEY = 'leo-interactive.abc.save';
 const VERSION = 1;
-const APP_VERSION = '0.1.5';
+const APP_VERSION = '0.1.6';
 const defaults = {
   language: 'en', difficulty: 1, speechEnabled: true, soundEffectsEnabled: true,
-  musicEnabled: false, speechRate: 0.8, highContrast: false, reducedMotion: false
+  musicEnabled: false, speechRate: 0.8, voice: 'auto', highContrast: false, reducedMotion: false
 };
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const code = value => typeof value === 'string' && /^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(value);
@@ -18,11 +18,19 @@ function preferences(input) {
   if (!record(input)) return p;
   if (code(input.language)) p.language = input.language;
   if ([1, 2, 3].includes(input.difficulty)) p.difficulty = input.difficulty;
+  if (['auto','basic','ljspeech','kristin','norman'].includes(input.voice)) p.voice = input.voice;
   if (Number.isFinite(input.speechRate) && input.speechRate >= 0.5 && input.speechRate <= 1.2) p.speechRate = input.speechRate;
   for (const key of Object.keys(defaults)) {
     if (typeof defaults[key] === 'boolean' && typeof input[key] === 'boolean') p[key] = input[key];
   }
   return p;
+}
+
+function withVoicePreference(data) {
+  if (record(data) && record(data.preferences) && !Object.hasOwn(data.preferences,'voice')) {
+    return {...data, preferences:{...data.preferences, voice:'auto'}};
+  }
+  return data;
 }
 
 function progress(input) {
@@ -70,9 +78,10 @@ export class StorageManager {
         this.warning = 'This save has an unsupported version. It has been preserved; changes are temporary.';
         return this;
       }
-      const clean = normalize(parsed);
+      const upgraded = withVoicePreference(parsed);
+      const clean = normalize(upgraded);
       // Retain the original before repairing malformed data. If backup fails, do not overwrite.
-      const damaged = !record(parsed) || JSON.stringify(clean.preferences) !== JSON.stringify(parsed.preferences)
+      const damaged = !record(parsed) || JSON.stringify(Object.entries(clean.preferences).sort()) !== JSON.stringify(Object.entries(upgraded.preferences || {}).sort())
         || JSON.stringify(clean.progressByLanguage) !== JSON.stringify(parsed.progressByLanguage)
         || JSON.stringify(clean.globalAchievements) !== JSON.stringify(parsed.globalAchievements)
         || parsed.schemaVersion !== VERSION;
@@ -142,7 +151,7 @@ export class StorageManager {
   importProgress(text) {
     if (this.readOnly) return false;
     try {
-      const data = JSON.parse(text);
+      const data = withVoicePreference(JSON.parse(text));
       if (!record(data) || data.schemaVersion !== VERSION || !record(data.preferences)
           || !record(data.progressByLanguage) || !Array.isArray(data.globalAchievements)) return false;
       const clean = normalize(data);

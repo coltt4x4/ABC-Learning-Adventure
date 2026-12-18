@@ -1,7 +1,7 @@
 import {languageManager as language} from './language.js';
 import {storageManager as storage} from './storage.js';
 import {MatchingGame, recordFlashcard, recordMatch} from './matching.js';
-import {Pronunciation} from './speech.js';
+import {Pronunciation, availableVoices, resolveVoiceId} from './speech.js';
 
 const MODES = [
   ['learn','learn','Learn the Alphabet'], ['find-letter','find','Find the Letter'],
@@ -383,7 +383,7 @@ export class Router {
     return node;
   }
   save(patch, status) {
-    if (patch.speechEnabled === false || Object.hasOwn(patch, 'language')) this.speech.cancel();
+    if (patch.speechEnabled === false || Object.hasOwn(patch, 'language') || Object.hasOwn(patch, 'voice') || Object.hasOwn(patch, 'speechRate')) this.speech.cancel();
     const ok = storage.setPreferences(patch);
     applyPreferences();
     status.textContent = ok ? 'Preferences saved on this device.' : storage.warning || 'Changes are temporary.';
@@ -430,7 +430,29 @@ export class Router {
     const rate = element('input');
     rate.id = 'speech-rate'; rate.type = 'number'; rate.min = '0.5'; rate.max = '1.2'; rate.step = '0.1'; rate.value = String(p.speechRate);
     this.field(card, 'Speech rate (0.5–1.2)', rate);
+    const voiceSelect = element('select');
+    voiceSelect.id = 'voice-select';
+    const voices = availableVoices();
+    for (const {id,label} of voices) {
+      const option = element('option', label);
+      option.value = id;
+      voiceSelect.append(option);
+    }
+    voiceSelect.value = resolveVoiceId(p.voice);
+    this.field(card, 'Pronunciation voice', voiceSelect);
+    const previewStatus = element('p', '', 'pronunciation-status');
+    previewStatus.setAttribute('aria-live','polite');
+    const preview = button('Hear voice preview', () => {
+      const letter = language.getAlphabet()[0];
+      if (letter) this.speech.play(letter, 'word', language.getLocale(), {...storage.getPreferences(),voice:voiceSelect.value},
+        message => { previewStatus.textContent = message; });
+    });
+    card.append(preview, previewStatus);
     const status = this.status(card);
+    voiceSelect.addEventListener('change', () => {
+      this.save({voice:voiceSelect.value}, status);
+      previewStatus.textContent = '';
+    });
     select.addEventListener('change', () => {
       if (language.setLanguage(select.value)) this.save({language: select.value}, status);
     });

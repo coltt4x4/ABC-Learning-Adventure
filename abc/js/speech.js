@@ -1,4 +1,25 @@
 import {ENGLISH_AUDIO} from './en-pronunciation.js';
+import {PIPER_AUDIO} from './piper-recordings.js';
+
+const PIPER_VOICES = [
+  {id:'ljspeech', label:'LJ Speech (female)'},
+  {id:'kristin', label:'Kristin (female)'},
+  {id:'norman', label:'Norman (male)'}
+];
+const BASIC_VOICE = {id:'basic', label:'Basic (synthetic)'};
+
+export function availableVoices(recordings = PIPER_AUDIO) {
+  const voices = PIPER_VOICES.filter(({id}) =>
+    Object.hasOwn(recordings,id) && Object.keys(ENGLISH_AUDIO).every(letter =>
+      ['letter','word'].every(kind => typeof recordings[id]?.[letter]?.[kind] === 'string'
+        && recordings[id][letter][kind].length > 0)));
+  return [...voices, BASIC_VOICE];
+}
+export function resolveVoiceId(preference, recordings = PIPER_AUDIO) {
+  const voices = availableVoices(recordings);
+  return voices.some(voice => voice.id === preference) ? preference : voices[0].id;
+}
+
 
 // Play packaged English recordings through browser media audio, like other
 // web audio. Use a local matching-language voice for packs without recordings.
@@ -20,11 +41,13 @@ export class Pronunciation {
   constructor({
     synth = globalThis.speechSynthesis,
     Utterance = globalThis.SpeechSynthesisUtterance,
-    Audio = globalThis.Audio
+    Audio = globalThis.Audio,
+    recordings = PIPER_AUDIO
   } = {}) {
     this.synth = synth;
     this.Utterance = Utterance;
     this.Audio = Audio;
+    this.recordings = recordings;
     this.generation = 0;
     this.activeAudio = null;
     this.activeUtterance = null;
@@ -57,8 +80,10 @@ export class Pronunciation {
     const text = kind === 'letter' ? (letter.spokenName || letter.letterName) : letter.exampleWord;
     if (!text) return false;
     const rate = Math.max(.5, Math.min(1.2, Number(preferences.speechRate) || .8));
+    const voiceId = resolveVoiceId(preferences.voice, this.recordings);
+    const bank = voiceId === BASIC_VOICE.id ? ENGLISH_AUDIO : this.recordings[voiceId];
     const clip = locale?.toLowerCase().replaceAll('_','-').split('-')[0] === 'en' &&
-      Object.hasOwn(ENGLISH_AUDIO, letter.id) && ENGLISH_AUDIO[letter.id][kind];
+      Object.hasOwn(bank, letter.id) && bank[letter.id][kind];
     const playRecording = () => {
       if (!current()) return false;
       if (!clip || !this.Audio) {

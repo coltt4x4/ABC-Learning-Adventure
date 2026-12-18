@@ -1,4 +1,4 @@
-# ABC Learning Adventure — Two-level test build (0.1.5)
+# ABC Learning Adventure — Two-level test build (0.1.6)
 
 Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels and device-local achievements.
 
@@ -17,6 +17,29 @@ Free, privacy-conscious alphabet learning by Leo Interactive. This test build pr
 
 Do not double-click index.html: ES modules, JSON fetch and the offline service
 worker require a web server. HTTPS or localhost is required for offline caching.
+
+## Generate the optional natural English voices (owner/developer only)
+
+The test build still plays the basic offline voice until the neural recordings are
+generated. From the repository root on the NUC, run:
+
+```bash
+bash tools/setup_english_voices.sh
+```
+
+This creates an isolated Python environment and downloads Piper and three medium
+US English models (LJ Speech, Kristin, Norman) into your user cache. It requires
+internet access for this one-time setup, plus Python venv and FFmpeg. It does not
+install a system service or include the model weights in the game. The synthesis
+process limits its CPU affinity to two available logical CPUs on Linux where possible.
+
+After successful completion, refresh the local game twice. Settings now offers
+all three voices, a preview, and the basic offline fallback. The default is
+LJ Speech when the natural banks are present; an explicitly selected voice is
+remembered on the device. Test the letters and words, then share the generated
+`abc/js/piper-recordings.js` and updated `abc/sw.js` for the test branch.
+Do not commit the virtual environment or model files.
+See [voice credits](VOICE_CREDITS.md) for provenance.
 
 ## Test checklist
 
@@ -39,7 +62,7 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 ## Development
 
 All 26 original illustrations are local 256-color WebP assets (about 719 KiB total).
-English pronunciation plays 52 bundled synthetic US English MP3 clips (about 212 KiB including encoding) through the browser media output, avoiding system speech engines that may use a different audio output device. The clips are available without a network connection. Speech playback and voice quality depend on the device/browser; the bundled voice was generated locally using FFmpeg/Flite. No application dependencies, remote services, online accounts, telemetry or
+English pronunciation plays bundled US English MP3 clips through the browser media output, avoiding system speech engines that may use a different audio output device. The basic voice has 52 clips (about 212 KiB including encoding); three optional neural banks can be generated locally using the instructions above. The clips are available without a network connection. Speech playback and voice quality depend on the device/browser; the bundled voice was generated locally using FFmpeg/Flite. No application dependencies, remote services, online accounts, telemetry or
 player database. Source files use relative paths; the offline cache is scoped
 to the game directory. Save key: `leo-interactive.abc.save`. Progress is
 separated by language. Backups of malformed saves use namespaced recovery keys.
