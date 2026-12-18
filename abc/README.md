@@ -1,4 +1,4 @@
-# ABC Learning Adventure — Two-level test build (0.1.4)
+# ABC Learning Adventure — Two-level test build (0.1.5)
 
 Free, privacy-conscious alphabet learning by Leo Interactive. This test build provides two learning levels and device-local achievements.
 
@@ -39,7 +39,7 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 ## Development
 
 All 26 original illustrations are local 256-color WebP assets (about 719 KiB total).
-English speech uses an available on-device English voice, preferring US English. If unavailable or if it fails, 52 bundled synthetic US English MP3 clips (about 212 KiB including encoding) are available without a network connection. Speech playback and voice quality depend on the device/browser; the bundled voice was generated locally using FFmpeg/Flite. No application dependencies, remote services, online accounts, telemetry or
+English pronunciation plays 52 bundled synthetic US English MP3 clips (about 212 KiB including encoding) through the browser media output, avoiding system speech engines that may use a different audio output device. The clips are available without a network connection. Speech playback and voice quality depend on the device/browser; the bundled voice was generated locally using FFmpeg/Flite. No application dependencies, remote services, online accounts, telemetry or
 player database. Source files use relative paths; the offline cache is scoped
 to the game directory. Save key: `leo-interactive.abc.save`. Progress is
 separated by language. Backups of malformed saves use namespaced recovery keys.

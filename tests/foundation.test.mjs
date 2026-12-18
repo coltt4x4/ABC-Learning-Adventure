@@ -155,7 +155,7 @@ test('service worker precaches real files and isolates cache deletion and reques
   vm.runInNewContext(source,{
     URL, fetch:async request=>'network:'+request.url,
     self:{registration:{scope},addEventListener:(name,fn)=>callbacks[name]=fn,clients:{claim:async()=>{}},skipWaiting:async()=>{}},
-    caches:{open:async()=>cache,keys:async()=>['leo-interactive-other','leo-interactive-abc-/abc/-old','leo-interactive-abc-/another/abc/-old','leo-interactive-abc-/abc/-v0.1.3','leo-interactive-abc-/abc/-v0.1.4'],delete:async k=>removed.push(k)}
+    caches:{open:async()=>cache,keys:async()=>['leo-interactive-other','leo-interactive-abc-/abc/-old','leo-interactive-abc-/another/abc/-old','leo-interactive-abc-/abc/-v0.1.3','leo-interactive-abc-/abc/-v0.1.4','leo-interactive-abc-/abc/-v0.1.5'],delete:async k=>removed.push(k)}
   });
   let tasks=[];
   callbacks.install({waitUntil:p=>tasks.push(p)});
@@ -164,7 +164,7 @@ test('service worker precaches real files and isolates cache deletion and reques
   tasks=[];
   callbacks.activate({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
-  assert.deepEqual(removed,['leo-interactive-abc-/abc/-old','leo-interactive-abc-/abc/-v0.1.3']);
+  assert.deepEqual(removed,['leo-interactive-abc-/abc/-old','leo-interactive-abc-/abc/-v0.1.3','leo-interactive-abc-/abc/-v0.1.4']);
   const request=async(url,mode='navigate')=>{
     let answer;
     callbacks.fetch({request:{url,mode,method:'GET'},respondWith:p=>answer=p});
@@ -367,7 +367,7 @@ test('local speech selects the exact locale without sending words to remote serv
   const synth={ getVoices:()=>[remote,wrong,gb,us], spoken:[],cancelled:0,
     speak(u){this.spoken.push(u);u.onstart();}, cancel(){this.cancelled++;} };
   class Utterance { constructor(text){this.text=text;} }
-  const speech=new Pronunciation({synth,Utterance});
+  const speech=new Pronunciation({synth,Utterance,Audio:null});
   const prefs={speechEnabled:true,speechRate:.9};
   const letter={id:'a',letterName:'A',spokenName:'ay',exampleWord:'Apple'};
   const messages=[];
@@ -421,6 +421,7 @@ test('bundled audio covers both sounds for every English letter and works withou
   assert(players[0].paused);
   assert.equal(players[1].src,'data:audio/mpeg;base64,'+ENGLISH_AUDIO.a.word);
   players[0].onended();
+  await Promise.resolve();
   assert.equal(messages.at(-1),'Playing pronunciation…');
   speech.cancel();
   assert(players[1].paused);
@@ -429,15 +430,17 @@ test('bundled audio covers both sounds for every English letter and works withou
   assert.equal(players.length,2);
 });
 
-test('failed local voice falls back to the packaged English clip', async () => {
+test('English playback uses browser media audio even when a system voice is installed', async () => {
   const {Pronunciation}=await import('../abc/js/speech.js');
   const played=[];
   class Audio { constructor(src){played.push(src);} play(){return Promise.resolve();} pause(){} }
   class Utterance { constructor(text){this.text=text;} }
-  const synth={getVoices:()=>[{lang:'en-US',localService:true}],speak(u){u.onerror();},cancel(){}};
+  let nativeCalls=0;
+  const synth={getVoices:()=>[{lang:'en-US',localService:true}],speak(){nativeCalls++;},cancel(){}};
   const speech=new Pronunciation({synth,Utterance,Audio});
   assert(speech.play({id:'a',spokenName:'ay',exampleWord:'Apple'},'word','en-US',{speechEnabled:true,speechRate:.8}));
   assert.equal(played.length,1);
+  assert.equal(nativeCalls,0);
   assert(played[0].startsWith('data:audio/mpeg;base64,'));
   speech.cancel();
 });

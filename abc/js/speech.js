@@ -1,7 +1,7 @@
 import {ENGLISH_AUDIO} from './en-pronunciation.js';
 
-// Prefer a local matching-language device voice. The bundled US English clips
-// ensure pronunciation is available even when the device has no speech voices.
+// Play packaged English recordings through browser media audio, like other
+// web audio. Use a local matching-language voice for packs without recordings.
 export function localVoice(synth, locale) {
   if (!locale || typeof synth?.getVoices !== 'function') return null;
   try {
@@ -57,11 +57,10 @@ export class Pronunciation {
     const text = kind === 'letter' ? (letter.spokenName || letter.letterName) : letter.exampleWord;
     if (!text) return false;
     const rate = Math.max(.5, Math.min(1.2, Number(preferences.speechRate) || .8));
-    const voice = this.nativeFailed ? null : localVoice(this.synth, locale);
-    const fallback = () => {
+    const clip = locale?.toLowerCase().replaceAll('_','-').split('-')[0] === 'en' &&
+      Object.hasOwn(ENGLISH_AUDIO, letter.id) && ENGLISH_AUDIO[letter.id][kind];
+    const playRecording = () => {
       if (!current()) return false;
-      const clip = locale?.toLowerCase().split('-')[0] === 'en' &&
-        Object.hasOwn(ENGLISH_AUDIO, letter.id) && ENGLISH_AUDIO[letter.id][kind];
       if (!clip || !this.Audio) {
         report('Pronunciation is unavailable on this device.');
         return false;
@@ -69,18 +68,28 @@ export class Pronunciation {
       try {
         const audio = new this.Audio('data:audio/mpeg;base64,' + clip);
         this.activeAudio = audio;
+        audio.volume = 1;
+        audio.muted = false;
         audio.playbackRate = rate;
         if ('preservesPitch' in audio) audio.preservesPitch = true;
         audio.onended = () => { if (current()) { this.activeAudio = null; report(''); } };
         audio.onerror = () => report('Unable to play pronunciation. Check your browser audio and try again.');
-        report('Playing pronunciation…');
-        Promise.resolve(audio.play()).catch(() => report('Unable to play pronunciation. Tap again to retry.'));
+        report('Starting pronunciation…');
+        Promise.resolve(audio.play()).then(() => {
+          if (current() && this.activeAudio === audio) report('Playing pronunciation…');
+        }).catch(() => {
+          if (current() && this.activeAudio === audio) report('Unable to play pronunciation. Tap again to retry.');
+        });
         return true;
       } catch {
         report('Unable to play pronunciation. Check your browser audio and try again.');
         return false;
       }
     };
+    // Browser playback follows the browser's audio output. System speech engines
+    // can have a different output route or report success without audible audio.
+    if (clip && this.Audio) return playRecording();
+    const voice = this.nativeFailed ? null : localVoice(this.synth, locale);
     if (voice && this.Utterance && typeof this.synth?.speak === 'function') {
       let failed = false;
       const fail = () => {
@@ -90,7 +99,7 @@ export class Pronunciation {
         clearTimeout(this.timer); this.timer = null;
         this.activeUtterance = null;
         try { this.synth.cancel(); } catch { /* fall back to the bundled clip */ }
-        fallback();
+        playRecording();
       };
       try {
         const utterance = new this.Utterance(text);
@@ -117,6 +126,6 @@ export class Pronunciation {
         return true;
       } catch { fail(); return true; }
     }
-    return fallback();
+    return playRecording();
   }
 }
