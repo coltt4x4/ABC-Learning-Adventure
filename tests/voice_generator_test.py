@@ -23,7 +23,7 @@ class VoiceGeneratorTests(unittest.TestCase):
             clips = generator.make_bank(letters, Path("mock.wav"), synthesize)
         self.assertEqual(list(clips), list("abcdefghijklmnopqrstuvwxyz"))
         self.assertEqual(run.call_count, 52)
-        self.assertEqual(calls[:2], ["[[ ˈeɪ ]]", "Apple"])
+        self.assertEqual(calls[:2], ["Letter A", "Apple"])
         self.assertEqual(calls[19], "jelly fish")
         self.assertEqual(calls[-2:], ["[[ zˈiː ]]", "Zebra"])
 
@@ -36,7 +36,7 @@ class VoiceGeneratorTests(unittest.TestCase):
         with patch.object(generator, "make_clip", side_effect=lambda phrase,*_: phrase):
             generator.repair_bank(bank, targets, Path("mock.wav"), lambda *_: None)
         self.assertEqual(bank["j"], {"letter":"old-letter", "word":"jelly fish"})
-        self.assertEqual(bank["a"], {"letter":"[[ ˈeɪ ]]", "word":"old-word"})
+        self.assertEqual(bank["a"], {"letter":"Letter A", "word":"old-word"})
         self.assertEqual(bank["z"], {"letter":"[[ zˈiː ]]", "word":"old-word"})
         self.assertEqual(bank["b"], {"letter":"old-letter", "word":"old-word"})
 

@@ -31,10 +31,10 @@ def generation_version(worker, contents):
 
 
 def letter_input(letter):
-    # Piper supports raw IPA between double brackets. The English letter name
-    # A is /eɪ/ (the vowel in "day"), not /aɪ/ (the letter I).
+    # The isolated A phoneme can be unstable in these sentence-trained
+    # voices. "Letter A" supplies natural context for the letter name.
     # Z must begin with the voiced /z/, rather than the unvoiced /s/ in C.
-    explicit = {"a": "[[ ˈeɪ ]]", "z": "[[ zˈiː ]]"}
+    explicit = {"a": "Letter A", "z": "[[ zˈiː ]]"}
     return explicit.get(letter["id"], letter["spokenName"])
 
 
