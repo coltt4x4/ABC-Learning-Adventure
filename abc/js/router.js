@@ -1,256 +1,227 @@
-// Router for ABC Learning Adventure
-import { loadLanguageMenu } from '../languages/en.json';
+import {languageManager as language} from './language.js';
+import {storageManager as storage} from './storage.js';
 
-class Router {
-    constructor() {
-        this.routes = new Map();
-        this.currentRoute = null;
-        this.container = document.getElementById('app-container');
-        this.init();
-    }
-
-    init() {
-        // Set up route handlers
-        this.routes.set('home', this.loadHome.bind(this));
-        this.routes.set('language', this.loadLanguage.bind(this));
-        this.routes.set('settings', this.loadSettings.bind(this));
-        this.routes.set('learn', this.loadLearn.bind(this));
-        this.routes.set('find-letter', this.loadFindLetter.bind(this));
-        this.routes.set('match-letters', this.loadMatchLetters.bind(this));
-        this.routes.set('listen', this.loadListen.bind(this));
-        this.routes.set('alphabet-order', this.loadAlphabetOrder.bind(this));
-        this.routes.set('trace', this.loadTrace.bind(this));
-        this.routes.set('match-picture', this.loadMatchPicture.bind(this));
-        this.routes.set('achievements', this.loadAchievements.bind(this));
-
-        // Handle navigation
-        this.setupNavigation();
-        
-        // Load initial route
-        this.navigateTo('home');
-    }
-
-    setupNavigation() {
-        // Handle back button navigation
-        window.addEventListener('popstate', (event) => {
-            const path = window.location.pathname.split('/').pop();
-            this.navigateTo(path || 'home');
-        });
-
-        // Handle clicks on navigation links
-        document.addEventListener('click', (event) => {
-            const link = event.target.closest('[data-route]');
-            if (link) {
-                event.preventDefault();
-                const route = link.dataset.route;
-                this.navigateTo(route);
-            }
-        });
-    }
-
-    navigateTo(route) {
-        if (this.routes.has(route)) {
-            this.routes.get(route)();
-            this.currentRoute = route;
-            // Update browser history
-            window.history.pushState({}, '', `#${route}`);
-        } else {
-            console.warn(`Route not found: ${route}`);
-            this.navigateTo('home');
-        }
-    }
-
-    async loadHome() {
-        try {
-            // Show loading state
-            this.container.innerHTML = '<div class="loading">Loading main menu...</div>';
-            
-            // Render home menu
-            const menuHTML = `
-                <div class="card">
-                    <h2>Welcome to ABC Learning Adventure</h2>
-                    <p>Learn letters, sounds, and vocabulary in a fun, safe environment.</p>
-                    <div class="grid grid-3">
-                        <button class="btn btn-primary" data-route="learn">Learn the Alphabet</button>
-                        <button class="btn btn-primary" data-route="find-letter">Find the Letter</button>
-                        <button class="btn btn-primary" data-route="match-letters">Match the Letters</button>
-                        <button class="btn btn-primary" data-route="listen">Listen and Choose</button>
-                        <button class="btn btn-primary" data-route="alphabet-order">Alphabet Order</button>
-                        <button class="btn btn-primary" data-route="trace">Trace the Letter</button>
-                        <button class="btn btn-primary" data-route="match-picture">Match the Picture</button>
-                        <button class="btn btn-secondary" data-route="achievements">My Achievements</button>
-                        <button class="btn btn-secondary" data-route="settings">Settings</button>
-                    </div>
-                </div>
-            `;
-            
-            this.container.innerHTML = menuHTML;
-        } catch (error) {
-            console.error('Error loading home:', error);
-            this.container.innerHTML = '<div class="error">Failed to load home menu</div>';
-        }
-    }
-
-    loadLanguage() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Select Language</h2>
-                <div class="grid grid-3">
-                    <button class="btn btn-primary" data-language="en">English</button>
-                    <button class="btn btn-primary" data-language="es">Spanish</button>
-                    <button class="btn btn-primary" data-language="fr">French</button>
-                    <button class="btn btn-primary" data-language="de">German</button>
-                    <button class="btn btn-primary" data-language="it">Italian</button>
-                    <button class="btn btn-primary" data-language="pt">Portuguese</button>
-                </div>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-        
-        // Add event listeners for language buttons
-        const languageButtons = this.container.querySelectorAll('[data-language]');
-        languageButtons.forEach(button => {
-            button.addEventListener('click', (e) => {
-                const language = e.target.dataset.language;
-                // This would be implemented in language.js
-                console.log(`Selected language: ${language}`);
-            });
-        });
-    }
-
-    loadSettings() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Settings</h2>
-                <div class="form-group">
-                    <label for="language-select">Language</label>
-                    <select id="language-select">
-                        <option value="en">English</option>
-                        <option value="es">Spanish</option>
-                        <option value="fr">French</option>
-                        <option value="de">German</option>
-                        <option value="it">Italian</option>
-                        <option value="pt">Portuguese</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="difficulty-select">Difficulty Level</label>
-                    <select id="difficulty-select">
-                        <option value="1">Beginner (Ages 3-4)</option>
-                        <option value="2">Explorer (Ages 4-5)</option>
-                        <option value="3">Adventurer (Ages 5-7)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" id="speech-toggle"> Enable Speech
-                    </label>
-                </div>
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" id="sound-effects-toggle"> Enable Sound Effects
-                    </label>
-                </div>
-                <div class="form-group">
-                    <label>
-                        <input type="checkbox" id="high-contrast-toggle"> High Contrast Mode
-                    </label>
-                </div>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    // Placeholder implementations for other routes
-    loadLearn() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Learn the Alphabet</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    loadFindLetter() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Find the Letter</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    loadMatchLetters() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Match the Letters</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    loadListen() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Listen and Choose</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    loadAlphabetOrder() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Alphabet Order</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    loadTrace() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Trace the Letter</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    loadMatchPicture() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>Match the Picture</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
-
-    loadAchievements() {
-        this.container.innerHTML = `
-            <div class="card">
-                <h2>My Achievements</h2>
-                <p>This feature is currently under development.</p>
-                <button class="btn btn-outline" data-route="home">Back to Home</button>
-            </div>
-        `;
-    }
+const MODES = [
+  ['learn','learn','Learn the Alphabet'], ['find-letter','find','Find the Letter'],
+  ['match-letters','match-letters','Match the Letters'], ['listen','listen','Listen and Choose'],
+  ['alphabet-order','alphabet-order','Alphabet Order'], ['trace','trace','Trace the Letter'],
+  ['match-picture','match-picture','Match the Picture'], ['achievements','achievements','My Achievements']
+];
+const routes = new Set(['home', 'language', 'settings', ...MODES.map(m => m[0])]);
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
 }
-
-// Export for module usage
-const router = new Router();
-
-// Export for testing
-export { router };
-
-// Initialize router on module load
+function button(text, action, className = 'btn btn-outline') {
+  const b = element('button', text, className);
+  b.type = 'button';
+  b.addEventListener('click', action);
+  return b;
+}
+function label(key, fallback) {
+  const value = language.getUIStrings()[key];
+  return typeof value === 'string' ? value : fallback;
+}
+export function applyPreferences() {
+  const p = storage.getPreferences();
+  document.documentElement.classList.toggle('high-contrast', p.highContrast);
+  document.documentElement.classList.toggle('reduced-motion', p.reducedMotion);
+}
+export class Router {
+  constructor(container) { this.container = container; this.currentRoute = null; }
+  init() {
+    window.addEventListener('hashchange', () => this.renderLocation(true));
+    // Hash routing handles Back, Forward and direct links without pushing new history on render.
+    this.renderLocation(false);
+    return this;
+  }
+  navigateTo(route) {
+    const next = routes.has(route) ? route : 'home';
+    if (location.hash === '#' + next) this.renderLocation(true);
+    else location.hash = next;
+  }
+  renderLocation(focus) {
+    const hash = location.hash.slice(1);
+    const route = routes.has(hash) ? hash : 'home';
+    if (hash !== route) history.replaceState(null, '', '#' + route);
+    this.currentRoute = route;
+    this.container.replaceChildren();
+    if (route === 'home') this.loadHome();
+    else if (route === 'language') this.loadLanguage();
+    else if (route === 'settings') this.loadSettings();
+    else if (route === 'learn') this.loadLearn();
+    else this.loadUnavailable(route);
+    if (focus) this.container.querySelector('h2')?.focus();
+  }
+  panel(title) {
+    const card = element('section', undefined, 'card');
+    const heading = element('h2', title);
+    heading.tabIndex = -1;
+    card.append(heading);
+    this.container.append(card);
+    return card;
+  }
+  back(card) { card.append(button('Back to Home', () => this.navigateTo('home'))); }
+  loadHome() {
+    const card = this.panel('Welcome to ABC Learning Adventure');
+    card.append(element('p', 'Explore the alphabet at your own pace.'));
+    const menu = element('div', undefined, 'grid grid-3 menu');
+    for (const [route,key,fallback] of MODES) {
+      // The foundation includes an alphabet preview; game modes remain explicitly unavailable.
+      if (route === 'learn') {
+        menu.append(button(label(key,fallback), () => this.navigateTo(route), 'btn btn-primary'));
+      } else {
+        const b = element('button', label(key,fallback), 'btn btn-unavailable');
+        b.type = 'button';
+        b.disabled = true;
+        b.append(element('span', 'Coming later', 'availability'));
+        menu.append(b);
+      }
+    }
+    menu.append(button(label('language','Language'), () => this.navigateTo('language'), 'btn btn-secondary'));
+    menu.append(button(label('settings','Settings'), () => this.navigateTo('settings'), 'btn btn-secondary'));
+    card.append(menu);
+  }
+  loadLearn() {
+    const card = this.panel(label('learn','Learn the Alphabet'));
+    card.append(element('p', 'English alphabet preview. Practice activities and illustrations are coming later.'));
+    const letters = element('ul', undefined, 'alphabet-grid');
+    for (const letter of language.getAlphabet()) {
+      const item = element('li', undefined, 'letter-card');
+      const pair = letter.uppercase && letter.lowercase ? letter.uppercase + ' ' + letter.lowercase : letter.letterName;
+      item.append(element('strong', pair, 'letter-pair'), element('span', letter.exampleWord));
+      letters.append(item);
+    }
+    card.append(letters);
+    this.back(card);
+  }
+  languageSelect() {
+    const select = element('select');
+    select.id = 'language-select';
+    for (const key of language.getSupportedLanguages()) {
+      const option = element('option', language.getLanguageName(key));
+      option.value = key;
+      select.append(option);
+    }
+    select.value = language.getCurrentLanguage();
+    return select;
+  }
+  field(card, title, input) {
+    const wrapper = element('div', undefined, 'form-group');
+    const caption = element('label', title);
+    caption.htmlFor = input.id;
+    wrapper.append(caption, input);
+    card.append(wrapper);
+  }
+  status(card) {
+    const node = element('p', storage.warning, 'status');
+    node.setAttribute('role','status');
+    card.append(node);
+    return node;
+  }
+  save(patch, status) {
+    const ok = storage.setPreferences(patch);
+    applyPreferences();
+    status.textContent = ok ? 'Preferences saved on this device.' : storage.warning || 'Changes are temporary.';
+  }
+  loadLanguage() {
+    const card = this.panel('Select Language');
+    const select = this.languageSelect();
+    this.field(card, 'Available language', select);
+    card.append(element('p', 'English is the first available language. More languages will be added after testing.'));
+    const status = this.status(card);
+    select.addEventListener('change', () => {
+      if (language.setLanguage(select.value)) this.save({language: select.value}, status);
+    });
+    this.back(card);
+  }
+  loadSettings() {
+    const card = this.panel(label('settings','Settings'));
+    const p = storage.getPreferences();
+    const select = this.languageSelect();
+    this.field(card, label('language','Language'), select);
+    const difficulty = element('select');
+    difficulty.id = 'difficulty-select';
+    for (const [value,key,text] of [[1,'beginner','Beginner (ages 3–4)'],[2,'explorer','Explorer (ages 4–5)'],[3,'adventurer','Adventurer (ages 5–7)']]) {
+      const option = element('option', label(key,text)); option.value = String(value); difficulty.append(option);
+    }
+    difficulty.value = String(p.difficulty);
+    this.field(card, label('difficulty','Difficulty'), difficulty);
+    card.append(element('p', 'Difficulty and audio preferences are saved for future activities. Audio is not implemented yet.', 'muted'));
+    const controls = [
+      ['speech-toggle','speechEnabled','speech','Speech'],
+      ['sound-effects-toggle','soundEffectsEnabled','sound-effects','Sound effects'],
+      ['music-toggle','musicEnabled','music','Music'],
+      ['high-contrast-toggle','highContrast','high-contrast','High contrast'],
+      ['reduced-motion-toggle','reducedMotion','reduced-motion','Reduced motion']
+    ];
+    const toggles = [];
+    for (const [id,key,translation,text] of controls) {
+      const input = element('input'); input.id = id; input.type = 'checkbox'; input.checked = p[key];
+      const caption = element('label', label(translation,text), 'toggle');
+      caption.prepend(input);
+      card.append(caption);
+      toggles.push([input,key]);
+    }
+    const rate = element('input');
+    rate.id = 'speech-rate'; rate.type = 'number'; rate.min = '0.5'; rate.max = '1.2'; rate.step = '0.1'; rate.value = String(p.speechRate);
+    this.field(card, 'Speech rate (0.5–1.2)', rate);
+    const status = this.status(card);
+    select.addEventListener('change', () => {
+      if (language.setLanguage(select.value)) this.save({language: select.value}, status);
+    });
+    difficulty.addEventListener('change', () => this.save({difficulty: Number(difficulty.value)}, status));
+    for (const [input,key] of toggles) input.addEventListener('change', () => this.save({[key]:input.checked}, status));
+    rate.addEventListener('change', () => {
+      if (rate.value === '' || !rate.checkValidity()) { rate.value = String(storage.getPreferences().speechRate); status.textContent = 'Choose a valid speech rate.'; return; }
+      this.save({speechRate: Number(rate.value)}, status);
+    });
+    const heading = element('h3','Device progress');
+    card.append(heading, element('p','All preferences and progress stay on this device. No account is needed.'));
+    const actions = element('div',undefined,'actions');
+    actions.append(button('Export progress', () => {
+      const url = URL.createObjectURL(new Blob([storage.exportProgress()], {type:'application/json'}));
+      const a = element('a'); a.href = url; a.download = 'abc-learning-progress.json';
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      status.textContent = 'Download requested.';
+    }));
+    const file = element('input');
+    file.type = 'file'; file.accept = '.json,application/json'; file.id = 'progress-import'; file.hidden = true;
+    actions.append(button('Import progress', () => file.click()), file);
+    file.addEventListener('change', async () => {
+      const chosen = file.files?.[0]; file.value = '';
+      if (!chosen) return;
+      if (chosen.size > 1024 * 1024) { status.textContent = 'Backup is too large (maximum 1 MB).'; return; }
+      if (!window.confirm('Replace this game’s saved preferences and progress with the selected backup?')) return;
+      try {
+        if (!storage.importProgress(await chosen.text())) { status.textContent = 'Invalid backup or unable to save. Existing progress was kept.'; return; }
+        const preferred = storage.getPreferences().language;
+        if (!language.setLanguage(preferred)) {
+          language.setLanguage('en'); storage.setPreferences({language:'en'});
+        }
+        applyPreferences();
+        this.renderLocation(true);
+        this.container.querySelector('[role="status"]').textContent = 'Backup imported.';
+      } catch { status.textContent = 'Could not read the backup.'; }
+    });
+    actions.append(button('Reset progress', () => {
+      if (!window.confirm('Reset ABC learning progress and achievements? Preferences and other games will be kept.')) return;
+      status.textContent = storage.resetProgress() ? 'ABC progress reset. Preferences kept.' : 'Unable to reset saved progress.';
+    }));
+    card.append(actions);
+    this.back(card);
+  }
+  loadUnavailable(route) {
+    const [,key,text] = MODES.find(mode => mode[0] === route);
+    const card = this.panel(label(key,text));
+    card.append(element('p','This activity is not available in the foundation preview.'));
+    this.back(card);
+  }
+}
+export let router;
 export function initializeRouter() {
-    // This function is called by app.js
-    return router;
+  if (!router) router = new Router(document.getElementById('app-container')).init();
+  return router;
 }

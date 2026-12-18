@@ -1,128 +1,73 @@
-# ABC Learning Adventure
+# ABC Learning Adventure — Phase 1 test build (0.1.1)
 
-## Overview
+Free, privacy-conscious alphabet learning by Leo Interactive. This is a corrected
+foundation preview, not a completed educational game.
 
-ABC Learning Adventure is a free, browser-based educational game designed for children ages 3-7 and language learners of all ages. The application focuses on teaching letter recognition, uppercase and lowercase letters, alphabet sequencing, and basic vocabulary through interactive activities.
+## Try it on your NUC
 
-## Educational Objectives
+1. Extract the repository ZIP into a new folder (keep the original Qwen ZIP).
+2. Open a terminal in the extracted repository folder, which contains the `abc` directory.
+3. Run:
 
-- Letter recognition (uppercase and lowercase)
-- Alphabet sequencing
-- Letter pronunciation
-- Basic vocabulary building
-- Listening comprehension
-- Hand-eye coordination
-- Independent learning
+   ```bash
+   python3 -m http.server 8080 --bind 127.0.0.1
+   ```
 
-## Features
+4. Open http://127.0.0.1:8080/abc/ in Firefox or Chromium.
+5. Press Ctrl+C in the server terminal to stop it.
 
-- Multilingual support (English, Spanish, French, German, Italian, Portuguese)
-- Three difficulty levels
-- Responsive design for all devices
-- Offline functionality
-- Privacy-focused design (no data collection)
-- Accessibility features (WCAG 2.2 AA compliance)
-- Achievement system
-- Local data storage
+Do not double-click index.html: ES modules, JSON fetch and the offline service
+worker require a web server. HTTPS or localhost is required for offline caching.
 
-## Technologies Used
+## Test checklist
 
-- HTML5
-- CSS3
-- Vanilla JavaScript (ES modules)
-- Web Speech API
-- Web Audio API
-- LocalStorage
-- Service Worker
-- Progressive Web App
-
-## Installation
-
-To run the application locally:
-
-1. Clone or download the repository
-2. Serve the files using a local HTTP server:
-
-bash
-python3 -m http.server 8080
-code
-Copy
-
-
-3. Open `http://localhost:8080` in your browser
-
-## Directory Structure
-
-abc/
-├── index.html
-├── manifest.webmanifest
-├── sw.js
-├── README.md
-├── CHANGELOG.md
-├── PRIVACY.md
-├── TESTING.md
-├── css/
-│ ├── main.css
-│ ├── responsive.css
-│ └── accessibility.css
-├── js/
-│ ├── app.js
-│ ├── router.js
-│ ├── language.js
-│ ├── storage.js
-│ └── games/
-├── languages/
-│ ├── en.json
-│ ├── es.json
-│ ├── fr.json
-│ ├── de.json
-│ ├── it.json
-│ └── pt.json
-├── assets/
-│ ├── icons/
-│ ├── illustrations/
-│ └── achievements/
-└── tests/
-code
-Copy
-
-
-## Supported Languages
-
-- English
-- Spanish
-- French
-- German
-- Italian
-- Portuguese
-
-## Difficulty Levels
-
-1. **Beginner** (Ages 3-4): Large uppercase letters, simple illustrations, no time limits
-2. **Explorer** (Ages 4-5): Uppercase and lowercase letters, picture matching, basic sequencing
-3. **Adventurer** (Ages 5-7): Advanced recognition, vocabulary, listening exercises
-
-## Privacy Policy
-
-This application collects no personal data. All user progress and preferences are stored locally in your browser's storage. No information is transmitted to any external servers.
-
-## Accessibility
-
-The application is designed to meet WCAG 2.2 AA accessibility standards, including:
-- Keyboard navigation
-- Screen reader support
-- High contrast mode
-- Reduced motion support
-- Sufficient color contrast
+- Main menu loads and unavailable game modes are disabled.
+- Learn the Alphabet shows 26 uppercase/lowercase pairs and example words.
+- Language offers English only, with additional language packs planned.
+- Change difficulty, speech/sounds/music, high contrast, reduced motion and speech
+  rate; reload; confirm the preferences are retained. The two accessibility
+  modes apply now; audio and difficulty affect future activities only.
+- Use browser Back and Forward, and keyboard Tab/Enter, to navigate.
+- Narrow the browser to phone width and check that everything remains readable.
+- Export progress, reset the game's progress, then import the exported file.
+  These are local operations. The reset keeps preferences and other games' data.
+- Wait for the footer to say offline files are ready. Use the browser's offline
+  mode or disconnect networking, then reload. Reconnect after testing.
+- Report browser/device, exact action, and any console errors.
 
 ## Development
 
-This project follows the Leo Interactive principles of designing technology that serves people rather than exploits them. The application is lightweight, privacy-conscious, and suitable for deployment in low-resource environments.
+No application dependencies, remote services, online accounts, telemetry or
+player database. Source files use relative paths; the offline cache is scoped
+to the game directory. Save key: `leo-interactive.abc.save`. Progress is
+separated by language. Backups of malformed saves use namespaced recovery keys.
+Local browser storage can be cleared by the browser or user; export backups
+for safekeeping. Do not edit progress in multiple tabs at once (cross-tab
+synchronization is not implemented).
 
-## Contributing
+### Automated tests (optional)
 
-For contribution guidelines, please see the DEVELOPMENT_STATUS.md file.
+From the repository root, with a recent Node.js installation (tested on Node 24):
 
-## License
+```bash
+node --test tests/foundation.test.mjs
+```
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+These tests exercise storage, language loading, router behavior using a DOM
+double, service-worker logic using a cache double, and packaged assets.
+For real browser smoke tests, Python Playwright and Chromium must be installed:
+
+```bash
+python3 tests/browser_test.py
+```
+
+The test program starts a temporary local HTTP server. Set CHROMIUM_PATH to a
+working Chromium binary if needed.
+
+## Remaining work
+
+Actual game activities, pronunciation, audio, illustrations, achievements,
+more languages, and device-specific accessibility/installability checks remain
+pending. WCAG 2.2 AA is a design target, not a verified certification.
+
+See DEVELOPMENT_STATUS.md. MIT license (repository root).
