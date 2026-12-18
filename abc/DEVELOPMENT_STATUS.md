@@ -1,6 +1,6 @@
 # ABC Learning Adventure — Foundation review
 
-Version 0.1.1 — ready for owner testing; not released.
+Version 0.1.2 — ready for owner testing; not released.
 
 ## Implemented
 
@@ -10,7 +10,7 @@ Version 0.1.1 — ready for owner testing; not released.
 - Accessible settings controls with local persistence; high contrast and reduced motion apply.
 - Versioned namespace-scoped progress, migration, malformed save recovery, safe import/export and reset.
 - Responsive original green/cream visual palette, visible focus, keyboard skip link and touch targets.
-- Read-only alphabet preview. Viewing letters does not confer mastery or achievements.
+- Picture-based alphabet study with 26 original illustrations, selectable letter gallery and Previous/Next controls. Viewing letters does not confer mastery or achievements.
 - Scoped service worker, versioned cache, manifest and original local icons.
 
 ## Verification
@@ -27,7 +27,7 @@ Version 0.1.1 — ready for owner testing; not released.
 ## Not started / pending
 
 - Educational gameplay and achievement criteria.
-- Illustrations for vocabulary, local speech synthesis and audio.
+- Local speech synthesis and audio.
 - Spanish and other languages; only English is currently supported.
 - Cross-tab save synchronization and real iPhone/Android testing.
 

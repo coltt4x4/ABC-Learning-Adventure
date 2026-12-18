@@ -154,13 +154,13 @@ test('service worker precaches real files and isolates cache deletion and reques
   };
   vm.runInNewContext(source,{
     URL, fetch:async request=>'network:'+request.url,
-    self:{registration:{scope},addEventListener:(name,fn)=>callbacks[name]=fn,clients:{claim:async()=>{}}},
-    caches:{open:async()=>cache,keys:async()=>['leo-interactive-other','leo-interactive-abc-/abc/-old','leo-interactive-abc-/another/abc/-old','leo-interactive-abc-/abc/-v0.1.1'],delete:async k=>removed.push(k)}
+    self:{registration:{scope},addEventListener:(name,fn)=>callbacks[name]=fn,clients:{claim:async()=>{}},skipWaiting:async()=>{}},
+    caches:{open:async()=>cache,keys:async()=>['leo-interactive-other','leo-interactive-abc-/abc/-old','leo-interactive-abc-/another/abc/-old','leo-interactive-abc-/abc/-v0.1.2'],delete:async k=>removed.push(k)}
   });
   let tasks=[];
   callbacks.install({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
-  assert.equal(cacheMap.size,13);
+  assert.equal(cacheMap.size,39);
   tasks=[];
   callbacks.activate({waitUntil:p=>tasks.push(p)});
   await Promise.all(tasks);
@@ -226,6 +226,14 @@ test('router renders actual alphabet, navigates without changing history during 
     assert.equal(root.queryAll(n=>n.disabled===true).length,7);
     root.find(n=>n.tagName==='button'&&n.textContent==='Learn the Alphabet').click();
     assert.equal(r.currentRoute,'learn'); assert.equal(root.queryAll(n=>n.className==='letter-card').length,26);
+    assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/apple.webp');
+    root.find(n=>n.textContent==='Next →').click();
+    assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/ball.webp');
+    root.find(n=>n['aria-label']==='Z z, Zebra').click();
+    assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/zebra.webp');
+    assert.equal(root.find(n=>n.textContent==='Next →').disabled,true);
+    root.find(n=>n['aria-label']==='A a, Apple').click();
+    assert.equal(root.find(n=>n.className==='study-picture').src,'./assets/illustrations/apple.webp');
     root.find(n=>n.tagName==='button'&&n.textContent==='Back to Home').click();
     root.find(n=>n.tagName==='button'&&n.textContent==='Settings').click();
     const d=root.querySelector('#difficulty-select');d.value='3';d.change();

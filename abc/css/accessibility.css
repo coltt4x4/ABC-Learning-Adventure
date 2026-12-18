@@ -6,3 +6,6 @@
 .high-contrast .btn-unavailable { border-style:dashed; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
 .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+.high-contrast { --hero:#fff; --study:#fff; --tile:#fff; --accent:#000; }
+.high-contrast .app-header { background:#000; border-bottom-color:#000; }
+.high-contrast .letter-choice[aria-pressed="true"] { outline:3px solid #000; outline-offset:-5px; }

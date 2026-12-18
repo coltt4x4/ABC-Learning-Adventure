@@ -1,4 +1,4 @@
-# ABC Learning Adventure — Phase 1 test build (0.1.1)
+# ABC Learning Adventure — Phase 1 test build (0.1.2)
 
 Free, privacy-conscious alphabet learning by Leo Interactive. This is a corrected
 foundation preview, not a completed educational game.
@@ -22,7 +22,7 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 ## Test checklist
 
 - Main menu loads and unavailable game modes are disabled.
-- Learn the Alphabet shows 26 uppercase/lowercase pairs and example words.
+- Learn the Alphabet shows 26 uppercase/lowercase pairs, recognizable original pictures, and example words. Check the large A–Z study card, Previous/Next and the selectable picture gallery.
 - Language offers English only, with additional language packs planned.
 - Change difficulty, speech/sounds/music, high contrast, reduced motion and speech
   rate; reload; confirm the preferences are retained. The two accessibility
@@ -37,6 +37,7 @@ worker require a web server. HTTPS or localhost is required for offline caching.
 
 ## Development
 
+All 26 original illustrations are local 256-color WebP assets (about 719 KiB total).
 No application dependencies, remote services, online accounts, telemetry or
 player database. Source files use relative paths; the offline cache is scoped
 to the game directory. Save key: `leo-interactive.abc.save`. Progress is
@@ -66,7 +67,7 @@ working Chromium binary if needed.
 
 ## Remaining work
 
-Actual game activities, pronunciation, audio, illustrations, achievements,
+Actual game activities, pronunciation, audio, achievements,
 more languages, and device-specific accessibility/installability checks remain
 pending. WCAG 2.2 AA is a design target, not a verified certification.
 

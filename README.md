@@ -2,7 +2,7 @@
 
 Leo Interactive's free alphabet learning project.
 
-This branch contains the corrected Phase 1 test build. See [testing and startup
+This branch contains the illustrated Phase 1 test build. See [testing and startup
 instructions](abc/README.md) and [development status](abc/DEVELOPMENT_STATUS.md).
 
 Start from the repository root:
